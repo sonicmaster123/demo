@@ -1,4 +1,4 @@
-// 菜品数据
+// 菜品数据 - 使用可靠的 Unsplash 图片源 + emoji 备选
 const menuData = {
     breakfast: [
         {
@@ -6,42 +6,48 @@ const menuData = {
             name: '皮蛋瘦肉粥',
             price: 12,
             calories: 180,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Chinese%20century%20egg%20and%20lean%20pork%20congee%20in%20a%20white%20bowl%20breakfast%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=300&h=300&fit=crop',
+            emoji: '🥣'
         },
         {
             id: 'b2',
             name: '鲜肉小笼包',
             price: 18,
             calories: 220,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=steamed%20pork%20soup%20dumplings%20xiaolongbao%20in%20bamboo%20steamer%20breakfast%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=300&h=300&fit=crop',
+            emoji: '🥟'
         },
         {
             id: 'b3',
             name: '鸡蛋煎饼',
             price: 8,
             calories: 250,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Chinese%20egg%20pancake%20jianbing%20breakfast%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=300&h=300&fit=crop',
+            emoji: '🥞'
         },
         {
             id: 'b4',
             name: '豆浆油条套餐',
             price: 10,
             calories: 320,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=soybean%20milk%20with%20fried%20dough%20sticks%20youtiao%20Chinese%20breakfast%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=300&h=300&fit=crop',
+            emoji: '🍞'
         },
         {
             id: 'b5',
             name: '三明治',
             price: 15,
             calories: 350,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=club%20sandwich%20with%20egg%20ham%20cheese%20vegetable%20breakfast%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=300&h=300&fit=crop',
+            emoji: '🥪'
         },
         {
             id: 'b6',
             name: '牛奶燕麦',
             price: 12,
             calories: 280,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=oatmeal%20porridge%20with%20milk%20and%20berries%20healthy%20breakfast%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=300&h=300&fit=crop',
+            emoji: '🥛'
         }
     ],
     lunch: [
@@ -50,42 +56,48 @@ const menuData = {
             name: '宫保鸡丁',
             price: 28,
             calories: 450,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=kung%20pao%20chicken%20Chinese%20dish%20with%20peanuts%20chili%20lunch%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1525755662778-989d0524087e?w=300&h=300&fit=crop',
+            emoji: '🍗'
         },
         {
             id: 'l2',
             name: '红烧排骨',
             price: 35,
             calories: 520,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=braised%20pork%20ribs%20in%20soy%20sauce%20Chinese%20cuisine%20lunch%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=300&h=300&fit=crop',
+            emoji: '🍖'
         },
         {
             id: 'l3',
             name: '清炒时蔬',
             price: 18,
             calories: 120,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=stir%20fried%20seasonal%20green%20vegetables%20Chinese%20dish%20lunch%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&h=300&fit=crop',
+            emoji: '🥬'
         },
         {
             id: 'l4',
             name: '番茄炒蛋',
             price: 16,
             calories: 180,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=tomato%20egg%20stir%20fry%20Chinese%20home%20cooking%20lunch%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=300&h=300&fit=crop',
+            emoji: '🍅'
         },
         {
             id: 'l5',
             name: '麻婆豆腐',
             price: 22,
             calories: 320,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=mapo%20tofu%20spicy%20Sichuan%20Chinese%20dish%20lunch%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=300&h=300&fit=crop',
+            emoji: '🧈'
         },
         {
             id: 'l6',
             name: '糖醋里脊',
             price: 30,
             calories: 480,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=sweet%20and%20sour%20pork%20loin%20Chinese%20dish%20lunch%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300&h=300&fit=crop',
+            emoji: '🍯'
         }
     ],
     dinner: [
@@ -94,42 +106,48 @@ const menuData = {
             name: '清蒸鲈鱼',
             price: 42,
             calories: 280,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=steamed%20sea%20bass%20fish%20Chinese%20cuisine%20dinner%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=300&h=300&fit=crop',
+            emoji: '🐟'
         },
         {
             id: 'd2',
             name: '蒜蓉西兰花',
             price: 16,
             calories: 100,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=broccoli%20with%20garlic%20sauce%20Chinese%20dish%20dinner%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=300&h=300&fit=crop',
+            emoji: '🥦'
         },
         {
             id: 'd3',
             name: '可乐鸡翅',
             price: 28,
             calories: 380,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=coca%20cola%20braised%20chicken%20wings%20Chinese%20dish%20dinner%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=300&h=300&fit=crop',
+            emoji: '🍗'
         },
         {
             id: 'd4',
             name: '蛋炒饭',
             price: 18,
             calories: 420,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=egg%20fried%20rice%20Chinese%20cuisine%20dinner%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=300&h=300&fit=crop',
+            emoji: '🍚'
         },
         {
             id: 'd5',
             name: '香菇炖鸡',
             price: 35,
             calories: 320,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=mushroom%20chicken%20soup%20stew%20Chinese%20cuisine%20dinner%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=300&h=300&fit=crop',
+            emoji: '🍄'
         },
         {
             id: 'd6',
             name: '凉拌黄瓜',
             price: 12,
             calories: 50,
-            image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cold%20cucumber%20salad%20Chinese%20appetizer%20dinner%20food%20photography&image_size=square'
+            image: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=300&h=300&fit=crop',
+            emoji: '🥒'
         }
     ]
 };
@@ -142,6 +160,17 @@ let selectedItems = {
 };
 
 let isDarkTheme = false;
+
+// 图片加载失败时的处理函数
+function handleImageError(img, dish) {
+    const parent = img.parentElement;
+    img.style.display = 'none';
+    
+    const emojiContainer = document.createElement('div');
+    emojiContainer.className = 'dish-emoji';
+    emojiContainer.textContent = dish.emoji || '🍽️';
+    parent.insertBefore(emojiContainer, img);
+}
 
 // 初始化
 document.addEventListener('DOMContentLoaded', function() {
@@ -241,16 +270,33 @@ function createDishCard(dish, timePeriod) {
     card.dataset.dishId = dish.id;
     card.dataset.timePeriod = timePeriod;
     
-    card.innerHTML = `
-        <img src="${dish.image}" alt="${dish.name}" class="dish-image">
-        <div class="dish-info">
-            <h3 class="dish-name">${dish.name}</h3>
-            <div class="dish-details">
-                <span class="dish-price">¥${dish.price.toFixed(2)}</span>
-                <span class="dish-calories">${dish.calories} kcal</span>
-            </div>
+    const imageContainer = document.createElement('div');
+    imageContainer.className = 'dish-image-container';
+    
+    const img = document.createElement('img');
+    img.src = dish.image;
+    img.alt = dish.name;
+    img.className = 'dish-image';
+    img.dataset.emoji = dish.emoji || '🍽️';
+    
+    img.onerror = function() {
+        handleImageError(img, dish);
+    };
+    
+    imageContainer.appendChild(img);
+    
+    const infoDiv = document.createElement('div');
+    infoDiv.className = 'dish-info';
+    infoDiv.innerHTML = `
+        <h3 class="dish-name">${dish.name}</h3>
+        <div class="dish-details">
+            <span class="dish-price">¥${dish.price.toFixed(2)}</span>
+            <span class="dish-calories">${dish.calories} kcal</span>
         </div>
     `;
+    
+    card.appendChild(imageContainer);
+    card.appendChild(infoDiv);
     
     card.addEventListener('click', function() {
         addToSelected(dish, timePeriod);
@@ -301,9 +347,35 @@ function createSelectedItem(item, timePeriod) {
     div.className = 'selected-item';
     div.dataset.dishId = item.id;
     
+    const imageContainer = document.createElement('div');
+    imageContainer.className = 'selected-item-image-container';
+    
+    const img = document.createElement('img');
+    img.src = item.image;
+    img.alt = item.name;
+    img.className = 'selected-item-image';
+    img.dataset.emoji = item.emoji || '🍽️';
+    
+    img.onerror = function() {
+        img.style.display = 'none';
+        const emojiContainer = document.createElement('div');
+        emojiContainer.className = 'selected-item-emoji';
+        emojiContainer.textContent = item.emoji || '🍽️';
+        imageContainer.insertBefore(emojiContainer, img);
+    };
+    
+    imageContainer.appendChild(img);
+    
     div.innerHTML = `
         <div class="selected-item-info">
-            <img src="${item.image}" alt="${item.name}" class="selected-item-image">
+            <div class="selected-item-image-container">
+                <img src="${item.image}" alt="${item.name}" class="selected-item-image" 
+                     onerror="this.style.display='none'; 
+                              const emoji = document.createElement('div');
+                              emoji.className='selected-item-emoji';
+                              emoji.textContent='${item.emoji || '🍽️'}';
+                              this.parentElement.insertBefore(emoji, this);">
+            </div>
             <div class="selected-item-details">
                 <span class="selected-item-name">${item.name}</span>
                 <span class="selected-item-meta">${item.calories} kcal</span>

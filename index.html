@@ -44,13 +44,6 @@
                     <div class="dish-list" id="breakfast-dishes">
                         <!-- 菜品列表由JS动态生成 -->
                     </div>
-
-                    <div class="selected-section">
-                        <h3 class="selected-title">已选清单</h3>
-                        <div class="selected-list" id="breakfast-selected">
-                            <div class="empty-message">暂无已选菜品</div>
-                        </div>
-                    </div>
                 </section>
 
                 <!-- 午餐时段 -->
@@ -63,13 +56,6 @@
                     
                     <div class="dish-list" id="lunch-dishes">
                         <!-- 菜品列表由JS动态生成 -->
-                    </div>
-
-                    <div class="selected-section">
-                        <h3 class="selected-title">已选清单</h3>
-                        <div class="selected-list" id="lunch-selected">
-                            <div class="empty-message">暂无已选菜品</div>
-                        </div>
                     </div>
                 </section>
 
@@ -84,15 +70,49 @@
                     <div class="dish-list" id="dinner-dishes">
                         <!-- 菜品列表由JS动态生成 -->
                     </div>
-
-                    <div class="selected-section">
-                        <h3 class="selected-title">已选清单</h3>
-                        <div class="selected-list" id="dinner-selected">
-                            <div class="empty-message">暂无已选菜品</div>
-                        </div>
-                    </div>
                 </section>
             </div>
+
+            <!-- 右侧已选清单区域 -->
+            <aside class="selected-sidebar">
+                <h2 class="sidebar-title">
+                    <span class="sidebar-icon">🛒</span>
+                    已选清单
+                </h2>
+                
+                <!-- 早餐已选 -->
+                <div class="selected-group">
+                    <h3 class="selected-group-title">
+                        <span class="group-icon">🌅</span>
+                        早餐
+                    </h3>
+                    <div class="selected-list" id="breakfast-selected">
+                        <div class="empty-message">暂无已选菜品</div>
+                    </div>
+                </div>
+
+                <!-- 午餐已选 -->
+                <div class="selected-group">
+                    <h3 class="selected-group-title">
+                        <span class="group-icon">☀️</span>
+                        午餐
+                    </h3>
+                    <div class="selected-list" id="lunch-selected">
+                        <div class="empty-message">暂无已选菜品</div>
+                    </div>
+                </div>
+
+                <!-- 晚餐已选 -->
+                <div class="selected-group">
+                    <h3 class="selected-group-title">
+                        <span class="group-icon">🌙</span>
+                        晚餐
+                    </h3>
+                    <div class="selected-list" id="dinner-selected">
+                        <div class="empty-message">暂无已选菜品</div>
+                    </div>
+                </div>
+            </aside>
         </div>
     </div>
 
