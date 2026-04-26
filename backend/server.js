@@ -27,6 +27,42 @@ db.connect((err) => {
     }
     console.log('数据库连接成功');
     
+    const checkRoleColumnSql = `
+        SELECT COLUMN_NAME 
+        FROM INFORMATION_SCHEMA.COLUMNS 
+        WHERE TABLE_SCHEMA = DATABASE() 
+        AND TABLE_NAME = 'users' 
+        AND COLUMN_NAME = 'role'
+    `;
+    
+    db.query(checkRoleColumnSql, (err, results) => {
+        if (err) {
+            console.error('检查 role 字段失败:', err);
+            return;
+        }
+        
+        if (results.length === 0) {
+            console.log('正在添加 role 字段到 users 表...');
+            const addRoleColumnSql = `
+                ALTER TABLE users 
+                ADD COLUMN role ENUM('user', 'admin') NOT NULL DEFAULT 'user'
+            `;
+            db.query(addRoleColumnSql, (err) => {
+                if (err) {
+                    console.error('添加 role 字段失败:', err);
+                    return;
+                }
+                console.log('role 字段添加成功');
+                initAdminAccount();
+            });
+        } else {
+            console.log('role 字段已存在');
+            initAdminAccount();
+        }
+    });
+});
+
+function initAdminAccount() {
     const checkAdminSql = 'SELECT * FROM users WHERE username = ?';
     db.query(checkAdminSql, ['admin'], (err, results) => {
         if (err) {
@@ -51,10 +87,22 @@ db.connect((err) => {
                 });
             });
         } else {
-            console.log('管理员账号已存在');
+            const existingAdmin = results[0];
+            if (existingAdmin.role !== 'admin') {
+                const updateAdminRoleSql = 'UPDATE users SET role = ? WHERE username = ?';
+                db.query(updateAdminRoleSql, ['admin', 'admin'], (err) => {
+                    if (err) {
+                        console.error('更新管理员角色失败:', err);
+                        return;
+                    }
+                    console.log('管理员账号角色已更新为 admin');
+                });
+            } else {
+                console.log('管理员账号已存在且角色正确');
+            }
         }
     });
-});
+}
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '15m';

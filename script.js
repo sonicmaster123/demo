@@ -42,15 +42,22 @@ function initDate() {
 
 function checkAuth() {
     const savedTokens = localStorage.getItem('auth_tokens');
-    const savedUserInfo = localStorage.getItem('user_info');
     
-    if (savedTokens && savedUserInfo) {
+    if (savedTokens) {
         try {
             const tokens = JSON.parse(savedTokens);
-            const userInfo = JSON.parse(savedUserInfo);
             accessToken = tokens.accessToken;
             refreshToken = tokens.refreshToken;
-            currentUser = userInfo;
+            
+            const savedUserInfo = localStorage.getItem('user_info');
+            if (savedUserInfo) {
+                try {
+                    currentUser = JSON.parse(savedUserInfo);
+                } catch (e) {
+                    currentUser = null;
+                }
+            }
+            
             validateToken();
         } catch (e) {
             showAuthModal();
