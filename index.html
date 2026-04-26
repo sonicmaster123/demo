@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一日三餐点餐系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="light-theme">
+    <div class="container">
+        <header class="header">
+            <div class="date-display">
+                <h1 id="current-date">2026年4月26日 星期日</h1>
+            </div>
+            <div class="theme-toggle">
+                <button id="theme-btn" class="theme-btn">
+                    <span class="theme-icon">🌙</span>
+                    <span class="theme-text">深色主题</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="summary-bar">
+            <div class="summary-item">
+                <span class="summary-label">当日总价</span>
+                <span class="summary-value" id="total-price">¥0.00</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">当日总热量</span>
+                <span class="summary-value" id="total-calories">0 kcal</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="menu-section">
+                <!-- 早餐时段 -->
+                <section class="time-section" id="breakfast-section">
+                    <h2 class="section-title">
+                        <span class="time-icon">🌅</span>
+                        早餐
+                        <span class="time-range">(06:00 - 09:00)</span>
+                    </h2>
+                    
+                    <div class="dish-list" id="breakfast-dishes">
+                        <!-- 菜品列表由JS动态生成 -->
+                    </div>
+
+                    <div class="selected-section">
+                        <h3 class="selected-title">已选清单</h3>
+                        <div class="selected-list" id="breakfast-selected">
+                            <div class="empty-message">暂无已选菜品</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 午餐时段 -->
+                <section class="time-section" id="lunch-section">
+                    <h2 class="section-title">
+                        <span class="time-icon">☀️</span>
+                        午餐
+                        <span class="time-range">(11:00 - 14:00)</span>
+                    </h2>
+                    
+                    <div class="dish-list" id="lunch-dishes">
+                        <!-- 菜品列表由JS动态生成 -->
+                    </div>
+
+                    <div class="selected-section">
+                        <h3 class="selected-title">已选清单</h3>
+                        <div class="selected-list" id="lunch-selected">
+                            <div class="empty-message">暂无已选菜品</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 晚餐时段 -->
+                <section class="time-section" id="dinner-section">
+                    <h2 class="section-title">
+                        <span class="time-icon">🌙</span>
+                        晚餐
+                        <span class="time-range">(17:00 - 20:00)</span>
+                    </h2>
+                    
+                    <div class="dish-list" id="dinner-dishes">
+                        <!-- 菜品列表由JS动态生成 -->
+                    </div>
+
+                    <div class="selected-section">
+                        <h3 class="selected-title">已选清单</h3>
+                        <div class="selected-list" id="dinner-selected">
+                            <div class="empty-message">暂无已选菜品</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
