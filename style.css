@@ -179,7 +179,7 @@ body {
 /* 菜品列表 */
 .dish-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     gap: 16px;
 }
 
@@ -191,6 +191,8 @@ body {
     cursor: pointer;
     transition: all 0.3s ease;
     border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
 }
 
 .dish-card:hover {
@@ -199,40 +201,34 @@ body {
     border-color: var(--accent-color);
 }
 
-.dish-image-container {
+/* Emoji 容器样式 - 菜品卡片 */
+.dish-emoji-container {
     width: 100%;
-    height: 160px;
+    height: 120px;
     display: flex;
     align-items: center;
     justify-content: center;
     background: var(--bg-secondary);
-}
-
-.dish-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.dish-emoji {
     font-size: 4rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    background: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
 }
 
 .dish-info {
-    padding: 16px;
+    padding: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .dish-name {
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 600;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .dish-details {
@@ -242,13 +238,13 @@ body {
 }
 
 .dish-price {
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: 700;
     color: var(--accent-color);
 }
 
 .dish-calories {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
 }
 
@@ -343,31 +339,20 @@ body {
     min-width: 0;
 }
 
-.selected-item-image-container {
-    width: 44px;
-    height: 44px;
+/* Emoji 容器样式 - 已选清单 */
+.selected-item-emoji-container {
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
     border-radius: 8px;
-    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
     background: var(--bg-secondary);
 }
 
-.selected-item-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
 .selected-item-emoji {
     font-size: 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
 }
 
 .selected-item-details {
@@ -469,7 +454,7 @@ body {
     }
     
     .dish-list {
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     }
 }
 
@@ -490,7 +475,7 @@ body {
     }
     
     .dish-list {
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     }
 }
 
@@ -539,15 +524,12 @@ body {
     }
 
     .dish-list {
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        grid-template-columns: repeat(3, 1fr);
         gap: 12px;
     }
 
-    .dish-image-container {
-        height: 120px;
-    }
-
-    .dish-emoji {
+    .dish-emoji-container {
+        height: 100px;
         font-size: 3rem;
     }
 
@@ -556,7 +538,7 @@ body {
     }
 
     .dish-name {
-        font-size: 0.95rem;
+        font-size: 0.9rem;
     }
 
     .selected-sidebar {
@@ -574,7 +556,16 @@ body {
     }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 576px) {
+    .dish-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dish-emoji-container {
+        height: 90px;
+        font-size: 2.5rem;
+    }
+
     .selected-item {
         flex-direction: column;
         align-items: stretch;
@@ -590,18 +581,6 @@ body {
         justify-content: space-between;
     }
 
-    .dish-list {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .dish-image-container {
-        height: 100px;
-    }
-
-    .dish-emoji {
-        font-size: 2.5rem;
-    }
-
     .summary-bar {
         padding: 12px 16px;
     }
@@ -613,6 +592,17 @@ body {
 
     .header {
         margin-bottom: 16px;
+    }
+}
+
+@media (max-width: 360px) {
+    .dish-list {
+        grid-template-columns: 1fr;
+    }
+
+    .dish-emoji-container {
+        height: 100px;
+        font-size: 3rem;
     }
 }
 

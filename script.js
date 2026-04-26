@@ -1,4 +1,4 @@
-// 菜品数据 - 使用可靠的 Unsplash 图片源 + emoji 备选
+// 菜品数据 - 使用语义相关的 Emoji
 const menuData = {
     breakfast: [
         {
@@ -6,7 +6,6 @@ const menuData = {
             name: '皮蛋瘦肉粥',
             price: 12,
             calories: 180,
-            image: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=300&h=300&fit=crop',
             emoji: '🥣'
         },
         {
@@ -14,7 +13,6 @@ const menuData = {
             name: '鲜肉小笼包',
             price: 18,
             calories: 220,
-            image: 'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=300&h=300&fit=crop',
             emoji: '🥟'
         },
         {
@@ -22,7 +20,6 @@ const menuData = {
             name: '鸡蛋煎饼',
             price: 8,
             calories: 250,
-            image: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=300&h=300&fit=crop',
             emoji: '🥞'
         },
         {
@@ -30,15 +27,13 @@ const menuData = {
             name: '豆浆油条套餐',
             price: 10,
             calories: 320,
-            image: 'https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=300&h=300&fit=crop',
-            emoji: '🍞'
+            emoji: '🥛'
         },
         {
             id: 'b5',
             name: '三明治',
             price: 15,
             calories: 350,
-            image: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=300&h=300&fit=crop',
             emoji: '🥪'
         },
         {
@@ -46,8 +41,7 @@ const menuData = {
             name: '牛奶燕麦',
             price: 12,
             calories: 280,
-            image: 'https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=300&h=300&fit=crop',
-            emoji: '🥛'
+            emoji: '🥣'
         }
     ],
     lunch: [
@@ -56,7 +50,6 @@ const menuData = {
             name: '宫保鸡丁',
             price: 28,
             calories: 450,
-            image: 'https://images.unsplash.com/photo-1525755662778-989d0524087e?w=300&h=300&fit=crop',
             emoji: '🍗'
         },
         {
@@ -64,7 +57,6 @@ const menuData = {
             name: '红烧排骨',
             price: 35,
             calories: 520,
-            image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=300&h=300&fit=crop',
             emoji: '🍖'
         },
         {
@@ -72,7 +64,6 @@ const menuData = {
             name: '清炒时蔬',
             price: 18,
             calories: 120,
-            image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&h=300&fit=crop',
             emoji: '🥬'
         },
         {
@@ -80,23 +71,20 @@ const menuData = {
             name: '番茄炒蛋',
             price: 16,
             calories: 180,
-            image: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=300&h=300&fit=crop',
-            emoji: '🍅'
+            emoji: '🍳'
         },
         {
             id: 'l5',
             name: '麻婆豆腐',
             price: 22,
             calories: 320,
-            image: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=300&h=300&fit=crop',
-            emoji: '🧈'
+            emoji: '🌶️'
         },
         {
             id: 'l6',
             name: '糖醋里脊',
             price: 30,
             calories: 480,
-            image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300&h=300&fit=crop',
             emoji: '🍯'
         }
     ],
@@ -106,7 +94,6 @@ const menuData = {
             name: '清蒸鲈鱼',
             price: 42,
             calories: 280,
-            image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=300&h=300&fit=crop',
             emoji: '🐟'
         },
         {
@@ -114,7 +101,6 @@ const menuData = {
             name: '蒜蓉西兰花',
             price: 16,
             calories: 100,
-            image: 'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=300&h=300&fit=crop',
             emoji: '🥦'
         },
         {
@@ -122,7 +108,6 @@ const menuData = {
             name: '可乐鸡翅',
             price: 28,
             calories: 380,
-            image: 'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=300&h=300&fit=crop',
             emoji: '🍗'
         },
         {
@@ -130,7 +115,6 @@ const menuData = {
             name: '蛋炒饭',
             price: 18,
             calories: 420,
-            image: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=300&h=300&fit=crop',
             emoji: '🍚'
         },
         {
@@ -138,7 +122,6 @@ const menuData = {
             name: '香菇炖鸡',
             price: 35,
             calories: 320,
-            image: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=300&h=300&fit=crop',
             emoji: '🍄'
         },
         {
@@ -146,7 +129,6 @@ const menuData = {
             name: '凉拌黄瓜',
             price: 12,
             calories: 50,
-            image: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=300&h=300&fit=crop',
             emoji: '🥒'
         }
     ]
@@ -160,17 +142,6 @@ let selectedItems = {
 };
 
 let isDarkTheme = false;
-
-// 图片加载失败时的处理函数
-function handleImageError(img, dish) {
-    const parent = img.parentElement;
-    img.style.display = 'none';
-    
-    const emojiContainer = document.createElement('div');
-    emojiContainer.className = 'dish-emoji';
-    emojiContainer.textContent = dish.emoji || '🍽️';
-    parent.insertBefore(emojiContainer, img);
-}
 
 // 初始化
 document.addEventListener('DOMContentLoaded', function() {
@@ -270,20 +241,9 @@ function createDishCard(dish, timePeriod) {
     card.dataset.dishId = dish.id;
     card.dataset.timePeriod = timePeriod;
     
-    const imageContainer = document.createElement('div');
-    imageContainer.className = 'dish-image-container';
-    
-    const img = document.createElement('img');
-    img.src = dish.image;
-    img.alt = dish.name;
-    img.className = 'dish-image';
-    img.dataset.emoji = dish.emoji || '🍽️';
-    
-    img.onerror = function() {
-        handleImageError(img, dish);
-    };
-    
-    imageContainer.appendChild(img);
+    const emojiContainer = document.createElement('div');
+    emojiContainer.className = 'dish-emoji-container';
+    emojiContainer.textContent = dish.emoji;
     
     const infoDiv = document.createElement('div');
     infoDiv.className = 'dish-info';
@@ -295,7 +255,7 @@ function createDishCard(dish, timePeriod) {
         </div>
     `;
     
-    card.appendChild(imageContainer);
+    card.appendChild(emojiContainer);
     card.appendChild(infoDiv);
     
     card.addEventListener('click', function() {
@@ -347,34 +307,10 @@ function createSelectedItem(item, timePeriod) {
     div.className = 'selected-item';
     div.dataset.dishId = item.id;
     
-    const imageContainer = document.createElement('div');
-    imageContainer.className = 'selected-item-image-container';
-    
-    const img = document.createElement('img');
-    img.src = item.image;
-    img.alt = item.name;
-    img.className = 'selected-item-image';
-    img.dataset.emoji = item.emoji || '🍽️';
-    
-    img.onerror = function() {
-        img.style.display = 'none';
-        const emojiContainer = document.createElement('div');
-        emojiContainer.className = 'selected-item-emoji';
-        emojiContainer.textContent = item.emoji || '🍽️';
-        imageContainer.insertBefore(emojiContainer, img);
-    };
-    
-    imageContainer.appendChild(img);
-    
     div.innerHTML = `
         <div class="selected-item-info">
-            <div class="selected-item-image-container">
-                <img src="${item.image}" alt="${item.name}" class="selected-item-image" 
-                     onerror="this.style.display='none'; 
-                              const emoji = document.createElement('div');
-                              emoji.className='selected-item-emoji';
-                              emoji.textContent='${item.emoji || '🍽️'}';
-                              this.parentElement.insertBefore(emoji, this);">
+            <div class="selected-item-emoji-container">
+                <span class="selected-item-emoji">${item.emoji}</span>
             </div>
             <div class="selected-item-details">
                 <span class="selected-item-name">${item.name}</span>
