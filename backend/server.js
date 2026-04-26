@@ -26,7 +26,83 @@ db.connect((err) => {
         return;
     }
     console.log('数据库连接成功');
+    
+    const checkRoleColumnSql = `
+        SELECT COLUMN_NAME 
+        FROM INFORMATION_SCHEMA.COLUMNS 
+        WHERE TABLE_SCHEMA = DATABASE() 
+        AND TABLE_NAME = 'users' 
+        AND COLUMN_NAME = 'role'
+    `;
+    
+    db.query(checkRoleColumnSql, (err, results) => {
+        if (err) {
+            console.error('检查 role 字段失败:', err);
+            return;
+        }
+        
+        if (results.length === 0) {
+            console.log('正在添加 role 字段到 users 表...');
+            const addRoleColumnSql = `
+                ALTER TABLE users 
+                ADD COLUMN role ENUM('user', 'admin') NOT NULL DEFAULT 'user'
+            `;
+            db.query(addRoleColumnSql, (err) => {
+                if (err) {
+                    console.error('添加 role 字段失败:', err);
+                    return;
+                }
+                console.log('role 字段添加成功');
+                initAdminAccount();
+            });
+        } else {
+            console.log('role 字段已存在');
+            initAdminAccount();
+        }
+    });
 });
+
+function initAdminAccount() {
+    const checkAdminSql = 'SELECT * FROM users WHERE username = ?';
+    db.query(checkAdminSql, ['admin'], (err, results) => {
+        if (err) {
+            console.error('检查管理员账号失败:', err);
+            return;
+        }
+        
+        if (results.length === 0) {
+            bcrypt.hash('admin123', 10, (err, hashedPassword) => {
+                if (err) {
+                    console.error('密码加密失败:', err);
+                    return;
+                }
+                
+                const insertAdminSql = 'INSERT INTO users (username, password, role) VALUES (?, ?, ?)';
+                db.query(insertAdminSql, ['admin', hashedPassword, 'admin'], (err, result) => {
+                    if (err) {
+                        console.error('创建管理员账号失败:', err);
+                        return;
+                    }
+                    console.log('管理员账号创建成功: admin/admin123');
+                });
+            });
+        } else {
+            const existingAdmin = results[0];
+            if (existingAdmin.role !== 'admin') {
+                const updateAdminRoleSql = 'UPDATE users SET role = ? WHERE username = ?';
+                db.query(updateAdminRoleSql, ['admin', 'admin'], (err) => {
+                    if (err) {
+                        console.error('更新管理员角色失败:', err);
+                        return;
+                    }
+                    console.log('管理员账号角色已更新为 admin');
+                });
+            } else {
+                console.log('管理员账号已存在且角色正确');
+            }
+        }
+    });
+}
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '15m';
@@ -52,15 +128,22 @@ const authenticateToken = (req, res, next) => {
     });
 };
 
+const requireAdmin = (req, res, next) => {
+    if (!req.user || req.user.role !== 'admin') {
+        return res.status(403).json({ error: '需要管理员权限' });
+    }
+    next();
+};
+
 const generateTokens = (user) => {
     const accessToken = jwt.sign(
-        { id: user.id, username: user.username },
+        { id: user.id, username: user.username, role: user.role || 'user' },
         JWT_SECRET,
         { expiresIn: JWT_EXPIRES_IN }
     );
 
     const refreshToken = jwt.sign(
-        { id: user.id, username: user.username },
+        { id: user.id, username: user.username, role: user.role || 'user' },
         JWT_SECRET,
         { expiresIn: JWT_REFRESH_EXPIRES_IN }
     );
@@ -147,7 +230,8 @@ app.post('/api/login', (req, res) => {
                 message: '登录成功',
                 user: {
                     id: user.id,
-                    username: user.username
+                    username: user.username,
+                    role: user.role
                 },
                 tokens: {
                     accessToken: tokens.accessToken,
@@ -191,6 +275,40 @@ app.get('/api/dishes', authenticateToken, (req, res) => {
         }
 
         res.json(results);
+    });
+});
+
+app.post('/api/dishes', authenticateToken, requireAdmin, (req, res) => {
+    const { name, price, calories, category, icon, mealType } = req.body;
+
+    if (!name || !price || !calories || !category || !icon || !mealType) {
+        return res.status(400).json({ error: '所有字段都是必填的' });
+    }
+
+    const validMealTypes = ['breakfast', 'lunch', 'dinner'];
+    if (!validMealTypes.includes(mealType)) {
+        return res.status(400).json({ error: '无效的餐食类型' });
+    }
+
+    const sql = 'INSERT INTO dishes (name, price, calories, category, icon, meal_type) VALUES (?, ?, ?, ?, ?, ?)';
+    db.query(sql, [name, parseFloat(price), parseInt(calories), category, icon, mealType], (err, result) => {
+        if (err) {
+            console.error('添加菜品失败:', err);
+            return res.status(500).json({ error: '服务器错误' });
+        }
+
+        res.status(201).json({
+            message: '菜品添加成功',
+            dish: {
+                id: result.insertId,
+                name,
+                price: parseFloat(price),
+                calories: parseInt(calories),
+                category,
+                icon,
+                meal_type: mealType
+            }
+        });
     });
 });
 
@@ -397,7 +515,7 @@ app.get('/api/meal-plans/history', authenticateToken, (req, res) => {
 app.get('/api/user/profile', authenticateToken, (req, res) => {
     const userId = req.user.id;
 
-    const sql = 'SELECT id, username FROM users WHERE id = ?';
+    const sql = 'SELECT id, username, role FROM users WHERE id = ?';
     db.query(sql, [userId], (err, results) => {
         if (err) {
             console.error('查询用户信息失败:', err);

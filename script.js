@@ -42,11 +42,22 @@ function initDate() {
 
 function checkAuth() {
     const savedTokens = localStorage.getItem('auth_tokens');
+    
     if (savedTokens) {
         try {
             const tokens = JSON.parse(savedTokens);
             accessToken = tokens.accessToken;
             refreshToken = tokens.refreshToken;
+            
+            const savedUserInfo = localStorage.getItem('user_info');
+            if (savedUserInfo) {
+                try {
+                    currentUser = JSON.parse(savedUserInfo);
+                } catch (e) {
+                    currentUser = null;
+                }
+            }
+            
             validateToken();
         } catch (e) {
             showAuthModal();
@@ -61,7 +72,7 @@ async function validateToken() {
         await refreshTokenIfNeeded();
         const response = await apiRequest('/user/profile', { method: 'GET' });
         if (response) {
-            currentUser = response;
+            saveUserInfo(response);
             showApp();
             initApp();
         }
@@ -142,11 +153,17 @@ function saveTokens(access, refresh) {
     }));
 }
 
+function saveUserInfo(user) {
+    currentUser = user;
+    localStorage.setItem('user_info', JSON.stringify(user));
+}
+
 function clearAuth() {
     currentUser = null;
     accessToken = null;
     refreshToken = null;
     localStorage.removeItem('auth_tokens');
+    localStorage.removeItem('user_info');
 }
 
 async function apiRequest(endpoint, options = {}) {
@@ -205,6 +222,13 @@ function hideAuthModal() {
 function showApp() {
     document.getElementById('app-container').style.display = 'block';
     document.getElementById('welcome-text').textContent = `欢迎，${currentUser.username}`;
+    
+    const manageDishesBtn = document.getElementById('manage-dishes-btn');
+    if (currentUser && currentUser.role === 'admin') {
+        manageDishesBtn.style.display = 'inline-block';
+    } else {
+        manageDishesBtn.style.display = 'none';
+    }
 }
 
 let isLoginMode = true;
@@ -269,7 +293,7 @@ async function handleAuthSubmit(e) {
 
         if (isLoginMode) {
             saveTokens(data.tokens.accessToken, data.tokens.refreshToken);
-            currentUser = data.user;
+            saveUserInfo(data.user);
             hideAuthModal();
             showApp();
             initApp();
@@ -498,6 +522,92 @@ function showHistoryModal() {
 
 function hideHistoryModal() {
     document.getElementById('history-modal').classList.remove('active');
+}
+
+function showManageDishesModal() {
+    document.getElementById('manage-dishes-modal').classList.add('active');
+    resetAddDishForm();
+}
+
+function hideManageDishesModal() {
+    document.getElementById('manage-dishes-modal').classList.remove('active');
+}
+
+function resetAddDishForm() {
+    document.getElementById('add-dish-form').reset();
+    document.getElementById('add-dish-error').textContent = '';
+    
+    document.getElementById('selected-emoji').value = '🍗';
+    document.getElementById('selected-emoji-display').textContent = '🍗';
+    
+    document.querySelectorAll('.emoji-option').forEach(btn => {
+        btn.classList.remove('selected');
+        if (btn.dataset.emoji === '🍗') {
+            btn.classList.add('selected');
+        }
+    });
+}
+
+function selectEmoji(emoji) {
+    document.getElementById('selected-emoji').value = emoji;
+    document.getElementById('selected-emoji-display').textContent = emoji;
+    
+    document.querySelectorAll('.emoji-option').forEach(btn => {
+        btn.classList.remove('selected');
+        if (btn.dataset.emoji === emoji) {
+            btn.classList.add('selected');
+        }
+    });
+}
+
+async function handleAddDishSubmit(e) {
+    e.preventDefault();
+    
+    const dishName = document.getElementById('dish-name').value.trim();
+    const price = document.getElementById('dish-price').value;
+    const calories = document.getElementById('dish-calories').value;
+    const category = document.getElementById('dish-category').value.trim();
+    const mealType = document.getElementById('dish-meal-type').value;
+    const icon = document.getElementById('selected-emoji').value;
+    const errorMessage = document.getElementById('add-dish-error');
+    
+    if (!dishName || !price || !calories || !category || !mealType || !icon) {
+        errorMessage.textContent = '请填写所有必填字段';
+        return;
+    }
+    
+    const addDishBtn = document.getElementById('add-dish-btn');
+    const originalText = addDishBtn.textContent;
+    
+    addDishBtn.disabled = true;
+    addDishBtn.textContent = '添加中...';
+    
+    try {
+        const response = await apiRequest('/dishes', {
+            method: 'POST',
+            body: JSON.stringify({
+                name: dishName,
+                price: parseFloat(price),
+                calories: parseInt(calories),
+                category: category,
+                mealType: mealType,
+                icon: icon
+            })
+        });
+        
+        showToast('菜品添加成功');
+        hideManageDishesModal();
+        
+        await loadDishes();
+        renderMenu();
+        
+    } catch (error) {
+        console.error('添加菜品失败:', error);
+        errorMessage.textContent = error.message || '添加失败，请稍后重试';
+    } finally {
+        addDishBtn.disabled = false;
+        addDishBtn.textContent = originalText;
+    }
 }
 
 function initTheme() {
@@ -778,5 +888,36 @@ function initEventListeners() {
                 hideHistoryModal();
             }
         });
+    }
+
+    const manageDishesBtn = document.getElementById('manage-dishes-btn');
+    if (manageDishesBtn) {
+        manageDishesBtn.addEventListener('click', showManageDishesModal);
+    }
+
+    const closeManageDishesBtn = document.getElementById('close-manage-dishes-btn');
+    if (closeManageDishesBtn) {
+        closeManageDishesBtn.addEventListener('click', hideManageDishesModal);
+    }
+
+    const manageDishesModal = document.getElementById('manage-dishes-modal');
+    if (manageDishesModal) {
+        manageDishesModal.addEventListener('click', function(e) {
+            if (e.target === manageDishesModal) {
+                hideManageDishesModal();
+            }
+        });
+    }
+
+    const emojiOptions = document.querySelectorAll('.emoji-option');
+    emojiOptions.forEach(btn => {
+        btn.addEventListener('click', function() {
+            selectEmoji(this.dataset.emoji);
+        });
+    });
+
+    const addDishForm = document.getElementById('add-dish-form');
+    if (addDishForm) {
+        addDishForm.addEventListener('submit', handleAddDishSubmit);
     }
 }
