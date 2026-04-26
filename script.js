@@ -1,140 +1,16 @@
-// 菜品数据 - 使用语义相关的 Emoji
-const menuData = {
-    breakfast: [
-        {
-            id: 'b1',
-            name: '皮蛋瘦肉粥',
-            price: 12,
-            calories: 180,
-            emoji: '🥣'
-        },
-        {
-            id: 'b2',
-            name: '鲜肉小笼包',
-            price: 18,
-            calories: 220,
-            emoji: '🥟'
-        },
-        {
-            id: 'b3',
-            name: '鸡蛋煎饼',
-            price: 8,
-            calories: 250,
-            emoji: '🥞'
-        },
-        {
-            id: 'b4',
-            name: '豆浆油条套餐',
-            price: 10,
-            calories: 320,
-            emoji: '🥛'
-        },
-        {
-            id: 'b5',
-            name: '三明治',
-            price: 15,
-            calories: 350,
-            emoji: '🥪'
-        },
-        {
-            id: 'b6',
-            name: '牛奶燕麦',
-            price: 12,
-            calories: 280,
-            emoji: '🥣'
-        }
-    ],
-    lunch: [
-        {
-            id: 'l1',
-            name: '宫保鸡丁',
-            price: 28,
-            calories: 450,
-            emoji: '🍗'
-        },
-        {
-            id: 'l2',
-            name: '红烧排骨',
-            price: 35,
-            calories: 520,
-            emoji: '🍖'
-        },
-        {
-            id: 'l3',
-            name: '清炒时蔬',
-            price: 18,
-            calories: 120,
-            emoji: '🥬'
-        },
-        {
-            id: 'l4',
-            name: '番茄炒蛋',
-            price: 16,
-            calories: 180,
-            emoji: '🍳'
-        },
-        {
-            id: 'l5',
-            name: '麻婆豆腐',
-            price: 22,
-            calories: 320,
-            emoji: '🌶️'
-        },
-        {
-            id: 'l6',
-            name: '糖醋里脊',
-            price: 30,
-            calories: 480,
-            emoji: '🍯'
-        }
-    ],
-    dinner: [
-        {
-            id: 'd1',
-            name: '清蒸鲈鱼',
-            price: 42,
-            calories: 280,
-            emoji: '🐟'
-        },
-        {
-            id: 'd2',
-            name: '蒜蓉西兰花',
-            price: 16,
-            calories: 100,
-            emoji: '🥦'
-        },
-        {
-            id: 'd3',
-            name: '可乐鸡翅',
-            price: 28,
-            calories: 380,
-            emoji: '🍗'
-        },
-        {
-            id: 'd4',
-            name: '蛋炒饭',
-            price: 18,
-            calories: 420,
-            emoji: '🍚'
-        },
-        {
-            id: 'd5',
-            name: '香菇炖鸡',
-            price: 35,
-            calories: 320,
-            emoji: '🍄'
-        },
-        {
-            id: 'd6',
-            name: '凉拌黄瓜',
-            price: 12,
-            calories: 50,
-            emoji: '🥒'
-        }
-    ]
+const API_BASE_URL = 'http://localhost:3000/api';
+
+let currentUser = null;
+let accessToken = null;
+let refreshToken = null;
+let tokenRefreshPromise = null;
+
+let menuData = {
+    breakfast: [],
+    lunch: [],
+    dinner: []
 };
 
-// 状态管理
 let selectedItems = {
     breakfast: [],
     lunch: [],
@@ -142,30 +18,488 @@ let selectedItems = {
 };
 
 let isDarkTheme = false;
+let currentDate = null;
 
-// 初始化
 document.addEventListener('DOMContentLoaded', function() {
     initDate();
-    initTheme();
-    renderMenu();
+    checkAuth();
     initEventListeners();
-    updateSummary();
 });
 
-// 初始化日期显示
 function initDate() {
-    const dateElement = document.getElementById('current-date');
     const now = new Date();
     const year = now.getFullYear();
-    const month = now.getMonth() + 1;
-    const day = now.getDate();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    currentDate = `${year}-${month}-${day}`;
+    
+    const dateElement = document.getElementById('current-date');
     const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
     const weekDay = weekDays[now.getDay()];
     
     dateElement.textContent = `${year}年${month}月${day}日 ${weekDay}`;
 }
 
-// 初始化主题
+function checkAuth() {
+    const savedTokens = localStorage.getItem('auth_tokens');
+    if (savedTokens) {
+        try {
+            const tokens = JSON.parse(savedTokens);
+            accessToken = tokens.accessToken;
+            refreshToken = tokens.refreshToken;
+            validateToken();
+        } catch (e) {
+            showAuthModal();
+        }
+    } else {
+        showAuthModal();
+    }
+}
+
+async function validateToken() {
+    try {
+        await refreshTokenIfNeeded();
+        const response = await apiRequest('/user/profile', { method: 'GET' });
+        if (response) {
+            currentUser = response;
+            showApp();
+            initApp();
+        }
+    } catch (error) {
+        console.error('Token 验证失败:', error);
+        clearAuth();
+        showAuthModal();
+    }
+}
+
+async function refreshTokenIfNeeded() {
+    if (tokenRefreshPromise) {
+        return tokenRefreshPromise;
+    }
+
+    if (!isTokenExpired(accessToken)) {
+        return;
+    }
+
+    tokenRefreshPromise = refreshAccessToken();
+    
+    try {
+        await tokenRefreshPromise;
+    } finally {
+        tokenRefreshPromise = null;
+    }
+}
+
+function isTokenExpired(token) {
+    if (!token) return true;
+    
+    try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const exp = payload.exp * 1000;
+        return Date.now() >= exp - 60000;
+    } catch (e) {
+        return true;
+    }
+}
+
+async function refreshAccessToken() {
+    if (!refreshToken) {
+        throw new Error('No refresh token');
+    }
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/refresh-token`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ refreshToken })
+        });
+
+        if (!response.ok) {
+            throw new Error('Token refresh failed');
+        }
+
+        const data = await response.json();
+        accessToken = data.tokens.accessToken;
+        refreshToken = data.tokens.refreshToken;
+        
+        saveTokens(accessToken, refreshToken);
+    } catch (error) {
+        console.error('Token 刷新失败:', error);
+        clearAuth();
+        showAuthModal();
+        throw error;
+    }
+}
+
+function saveTokens(access, refresh) {
+    accessToken = access;
+    refreshToken = refresh;
+    localStorage.setItem('auth_tokens', JSON.stringify({
+        accessToken: access,
+        refreshToken: refresh
+    }));
+}
+
+function clearAuth() {
+    currentUser = null;
+    accessToken = null;
+    refreshToken = null;
+    localStorage.removeItem('auth_tokens');
+}
+
+async function apiRequest(endpoint, options = {}) {
+    await refreshTokenIfNeeded();
+
+    const url = `${API_BASE_URL}${endpoint}`;
+    const config = {
+        ...options,
+        headers: {
+            ...options.headers,
+            'Authorization': `Bearer ${accessToken}`
+        }
+    };
+
+    if (options.body && !options.headers?.['Content-Type']) {
+        config.headers['Content-Type'] = 'application/json';
+    }
+
+    const response = await fetch(url, config);
+
+    if (response.status === 401) {
+        const errorData = await response.json().catch(() => ({}));
+        if (errorData.code === 'TOKEN_EXPIRED') {
+            try {
+                await refreshAccessToken();
+                return apiRequest(endpoint, options);
+            } catch (e) {
+                clearAuth();
+                showAuthModal();
+                throw e;
+            }
+        } else {
+            clearAuth();
+            showAuthModal();
+            throw new Error('Unauthorized');
+        }
+    }
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Request failed');
+    }
+
+    return response.json();
+}
+
+function showAuthModal() {
+    document.getElementById('auth-modal').classList.add('active');
+    document.getElementById('app-container').style.display = 'none';
+}
+
+function hideAuthModal() {
+    document.getElementById('auth-modal').classList.remove('active');
+}
+
+function showApp() {
+    document.getElementById('app-container').style.display = 'block';
+    document.getElementById('welcome-text').textContent = `欢迎，${currentUser.username}`;
+}
+
+let isLoginMode = true;
+
+function switchAuthMode() {
+    isLoginMode = !isLoginMode;
+    const modalTitle = document.getElementById('modal-title');
+    const authBtn = document.getElementById('auth-btn');
+    const switchText = document.getElementById('switch-text');
+    const switchBtn = document.getElementById('switch-btn');
+    const errorMessage = document.getElementById('error-message');
+
+    if (isLoginMode) {
+        modalTitle.textContent = '登录';
+        authBtn.textContent = '登录';
+        switchText.textContent = '还没有账号？';
+        switchBtn.textContent = '立即注册';
+    } else {
+        modalTitle.textContent = '注册';
+        authBtn.textContent = '注册';
+        switchText.textContent = '已有账号？';
+        switchBtn.textContent = '立即登录';
+    }
+
+    errorMessage.textContent = '';
+}
+
+async function handleAuthSubmit(e) {
+    e.preventDefault();
+    
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const errorMessage = document.getElementById('error-message');
+
+    if (!username || !password) {
+        errorMessage.textContent = '请输入用户名和密码';
+        return;
+    }
+
+    const endpoint = isLoginMode ? '/login' : '/register';
+    const authBtn = document.getElementById('auth-btn');
+    const originalText = authBtn.textContent;
+    
+    authBtn.disabled = true;
+    authBtn.textContent = isLoginMode ? '登录中...' : '注册中...';
+
+    try {
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            errorMessage.textContent = data.error || (isLoginMode ? '登录失败' : '注册失败');
+            return;
+        }
+
+        if (isLoginMode) {
+            saveTokens(data.tokens.accessToken, data.tokens.refreshToken);
+            currentUser = data.user;
+            hideAuthModal();
+            showApp();
+            initApp();
+        } else {
+            errorMessage.textContent = '';
+            showToast('注册成功，请登录');
+            switchAuthMode();
+        }
+    } catch (error) {
+        console.error('认证失败:', error);
+        errorMessage.textContent = '网络错误，请稍后重试';
+    } finally {
+        authBtn.disabled = false;
+        authBtn.textContent = originalText;
+    }
+}
+
+function handleLogout() {
+    clearAuth();
+    selectedItems = {
+        breakfast: [],
+        lunch: [],
+        dinner: []
+    };
+    renderSelectedItems('breakfast');
+    renderSelectedItems('lunch');
+    renderSelectedItems('dinner');
+    updateSummary();
+    showAuthModal();
+    showToast('已退出登录');
+}
+
+async function initApp() {
+    initTheme();
+    await loadDishes();
+    await loadTodayPlans();
+    renderMenu();
+}
+
+async function loadDishes() {
+    try {
+        const dishes = await apiRequest('/dishes', { method: 'GET' });
+        
+        menuData = {
+            breakfast: [],
+            lunch: [],
+            dinner: []
+        };
+
+        dishes.forEach(dish => {
+            const formattedDish = {
+                id: dish.id,
+                name: dish.name,
+                price: parseFloat(dish.price),
+                calories: parseInt(dish.calories),
+                category: dish.category,
+                icon: dish.icon,
+                emoji: dish.icon
+            };
+            
+            const mealType = dish.meal_type;
+            if (menuData[mealType]) {
+                menuData[mealType].push(formattedDish);
+            }
+        });
+    } catch (error) {
+        console.error('加载菜品失败:', error);
+        showToast('加载菜品失败');
+    }
+}
+
+async function loadTodayPlans() {
+    try {
+        const plans = await apiRequest(`/meal-plans?date=${currentDate}`, { method: 'GET' });
+        
+        selectedItems = {
+            breakfast: [],
+            lunch: [],
+            dinner: []
+        };
+
+        if (plans && plans[currentDate]) {
+            const todayPlans = plans[currentDate];
+            
+            ['breakfast', 'lunch', 'dinner'].forEach(mealType => {
+                if (todayPlans[mealType]) {
+                    selectedItems[mealType] = todayPlans[mealType].map(plan => ({
+                        id: plan.dishId,
+                        name: plan.name,
+                        price: parseFloat(plan.price),
+                        calories: parseInt(plan.calories),
+                        icon: plan.icon,
+                        emoji: plan.icon,
+                        quantity: parseInt(plan.quantity)
+                    }));
+                }
+            });
+        }
+
+        renderSelectedItems('breakfast');
+        renderSelectedItems('lunch');
+        renderSelectedItems('dinner');
+        updateSummary();
+    } catch (error) {
+        console.error('加载今日计划失败:', error);
+    }
+}
+
+async function saveTodayPlans() {
+    const allPlans = [];
+
+    ['breakfast', 'lunch', 'dinner'].forEach(mealType => {
+        selectedItems[mealType].forEach(item => {
+            allPlans.push({
+                mealType: mealType,
+                dishId: item.id,
+                quantity: item.quantity
+            });
+        });
+    });
+
+    const saveBtn = document.getElementById('save-plan-btn');
+    const originalText = saveBtn.textContent;
+    
+    saveBtn.disabled = true;
+    saveBtn.textContent = '保存中...';
+
+    try {
+        await apiRequest('/meal-plans', {
+            method: 'POST',
+            body: JSON.stringify({
+                date: currentDate,
+                mealPlans: allPlans
+            })
+        });
+
+        showToast('今日计划已保存');
+    } catch (error) {
+        console.error('保存计划失败:', error);
+        showToast('保存失败，请稍后重试');
+    } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = originalText;
+    }
+}
+
+async function loadHistory() {
+    const historyList = document.getElementById('history-list');
+    historyList.innerHTML = '<div class="empty-message">加载中...</div>';
+
+    try {
+        const history = await apiRequest('/meal-plans/history?limit=30', { method: 'GET' });
+        
+        if (history.length === 0) {
+            historyList.innerHTML = '<div class="empty-message">暂无历史记录</div>';
+            return;
+        }
+
+        historyList.innerHTML = '';
+
+        history.forEach(dayPlan => {
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            
+            const dateStr = dayPlan.date;
+            const [year, month, day] = dateStr.split('-');
+            const formattedDate = `${year}年${parseInt(month)}月${parseInt(day)}日`;
+
+            let historyContent = `
+                <div class="history-date">${formattedDate}</div>
+            `;
+
+            const mealTypeNames = {
+                breakfast: '早餐',
+                lunch: '午餐',
+                dinner: '晚餐'
+            };
+
+            const mealTypeIcons = {
+                breakfast: '🌅',
+                lunch: '☀️',
+                dinner: '🌙'
+            };
+
+            ['breakfast', 'lunch', 'dinner'].forEach(mealType => {
+                const dishes = dayPlan.plans[mealType];
+                if (dishes && dishes.length > 0) {
+                    historyContent += `
+                        <div class="history-meal-section">
+                            <div class="history-meal-title">
+                                ${mealTypeIcons[mealType]} ${mealTypeNames[mealType]}
+                            </div>
+                            <div class="history-dish-list">
+                    `;
+
+                    dishes.forEach(dish => {
+                        historyContent += `
+                            <div class="history-dish-item">
+                                <span class="history-dish-icon">${dish.icon}</span>
+                                <span class="history-dish-name">${dish.name}</span>
+                                <span class="history-dish-quantity">x${dish.quantity}</span>
+                            </div>
+                        `;
+                    });
+
+                    historyContent += `
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            historyItem.innerHTML = historyContent;
+            historyList.appendChild(historyItem);
+        });
+    } catch (error) {
+        console.error('加载历史记录失败:', error);
+        historyList.innerHTML = '<div class="empty-message">加载失败，请稍后重试</div>';
+    }
+}
+
+function showHistoryModal() {
+    document.getElementById('history-modal').classList.add('active');
+    loadHistory();
+}
+
+function hideHistoryModal() {
+    document.getElementById('history-modal').classList.remove('active');
+}
+
 function initTheme() {
     const savedTheme = localStorage.getItem('theme');
     const body = document.body;
@@ -179,7 +513,6 @@ function initTheme() {
     }
 }
 
-// 切换主题
 function toggleTheme() {
     const body = document.body;
     const themeBtn = document.getElementById('theme-btn');
@@ -199,7 +532,6 @@ function toggleTheme() {
     }
 }
 
-// 更新主题按钮显示
 function updateThemeButton(isDark) {
     const themeBtn = document.getElementById('theme-btn');
     const themeIcon = themeBtn.querySelector('.theme-icon');
@@ -214,19 +546,22 @@ function updateThemeButton(isDark) {
     }
 }
 
-// 渲染菜单
 function renderMenu() {
     renderTimeSection('breakfast');
     renderTimeSection('lunch');
     renderTimeSection('dinner');
 }
 
-// 渲染单个时段的菜单
 function renderTimeSection(timePeriod) {
     const dishesContainer = document.getElementById(`${timePeriod}-dishes`);
     const dishes = menuData[timePeriod];
     
     dishesContainer.innerHTML = '';
+    
+    if (dishes.length === 0) {
+        dishesContainer.innerHTML = '<div class="empty-message">暂无菜品</div>';
+        return;
+    }
     
     dishes.forEach(dish => {
         const dishCard = createDishCard(dish, timePeriod);
@@ -234,7 +569,6 @@ function renderTimeSection(timePeriod) {
     });
 }
 
-// 创建菜品卡片
 function createDishCard(dish, timePeriod) {
     const card = document.createElement('div');
     card.className = 'dish-card';
@@ -265,7 +599,6 @@ function createDishCard(dish, timePeriod) {
     return card;
 }
 
-// 添加到已选清单
 function addToSelected(dish, timePeriod) {
     const existingItem = selectedItems[timePeriod].find(item => item.id === dish.id);
     
@@ -280,10 +613,8 @@ function addToSelected(dish, timePeriod) {
     
     renderSelectedItems(timePeriod);
     updateSummary();
-    saveToLocalStorage();
 }
 
-// 渲染已选清单
 function renderSelectedItems(timePeriod) {
     const selectedContainer = document.getElementById(`${timePeriod}-selected`);
     const items = selectedItems[timePeriod];
@@ -301,7 +632,6 @@ function renderSelectedItems(timePeriod) {
     });
 }
 
-// 创建已选菜品项
 function createSelectedItem(item, timePeriod) {
     const div = document.createElement('div');
     div.className = 'selected-item';
@@ -350,7 +680,6 @@ function createSelectedItem(item, timePeriod) {
     return div;
 }
 
-// 更新数量
 function updateQuantity(dishId, timePeriod, change) {
     const item = selectedItems[timePeriod].find(i => i.id === dishId);
     
@@ -364,19 +693,15 @@ function updateQuantity(dishId, timePeriod, change) {
         
         renderSelectedItems(timePeriod);
         updateSummary();
-        saveToLocalStorage();
     }
 }
 
-// 从已选清单移除
 function removeFromSelected(dishId, timePeriod) {
     selectedItems[timePeriod] = selectedItems[timePeriod].filter(item => item.id !== dishId);
     renderSelectedItems(timePeriod);
     updateSummary();
-    saveToLocalStorage();
 }
 
-// 更新摘要信息（总价和总热量）
 function updateSummary() {
     let totalPrice = 0;
     let totalCalories = 0;
@@ -392,31 +717,66 @@ function updateSummary() {
     document.getElementById('total-calories').textContent = `${totalCalories} kcal`;
 }
 
-// 保存到本地存储
-function saveToLocalStorage() {
-    localStorage.setItem('selectedItems', JSON.stringify(selectedItems));
-}
+let toastTimeout = null;
 
-// 从本地存储加载
-function loadFromLocalStorage() {
-    const saved = localStorage.getItem('selectedItems');
-    if (saved) {
-        try {
-            selectedItems = JSON.parse(saved);
-            renderSelectedItems('breakfast');
-            renderSelectedItems('lunch');
-            renderSelectedItems('dinner');
-            updateSummary();
-        } catch (e) {
-            console.error('加载本地存储数据失败:', e);
-        }
+function showToast(message) {
+    const toast = document.getElementById('success-toast');
+    const toastMessage = document.getElementById('toast-message');
+    
+    toastMessage.textContent = message;
+    toast.classList.add('active');
+    
+    if (toastTimeout) {
+        clearTimeout(toastTimeout);
     }
+    
+    toastTimeout = setTimeout(() => {
+        toast.classList.remove('active');
+    }, 3000);
 }
 
-// 初始化事件监听器
 function initEventListeners() {
     const themeBtn = document.getElementById('theme-btn');
-    themeBtn.addEventListener('click', toggleTheme);
-    
-    loadFromLocalStorage();
+    if (themeBtn) {
+        themeBtn.addEventListener('click', toggleTheme);
+    }
+
+    const authForm = document.getElementById('auth-form');
+    if (authForm) {
+        authForm.addEventListener('submit', handleAuthSubmit);
+    }
+
+    const switchBtn = document.getElementById('switch-btn');
+    if (switchBtn) {
+        switchBtn.addEventListener('click', switchAuthMode);
+    }
+
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', handleLogout);
+    }
+
+    const savePlanBtn = document.getElementById('save-plan-btn');
+    if (savePlanBtn) {
+        savePlanBtn.addEventListener('click', saveTodayPlans);
+    }
+
+    const viewHistoryBtn = document.getElementById('view-history-btn');
+    if (viewHistoryBtn) {
+        viewHistoryBtn.addEventListener('click', showHistoryModal);
+    }
+
+    const closeHistoryBtn = document.getElementById('close-history-btn');
+    if (closeHistoryBtn) {
+        closeHistoryBtn.addEventListener('click', hideHistoryModal);
+    }
+
+    const historyModal = document.getElementById('history-modal');
+    if (historyModal) {
+        historyModal.addEventListener('click', function(e) {
+            if (e.target === historyModal) {
+                hideHistoryModal();
+            }
+        });
+    }
 }

@@ -7,10 +7,38 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="light-theme">
-    <div class="container">
+    <!-- 登录/注册模态框 -->
+    <div id="auth-modal" class="modal active">
+        <div class="modal-content">
+            <h2 id="modal-title">登录</h2>
+            <form id="auth-form">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" name="username" required placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" required placeholder="请输入密码">
+                </div>
+                <div id="error-message" class="error-message"></div>
+                <button type="submit" id="auth-btn" class="auth-btn">登录</button>
+            </form>
+            <div class="auth-switch">
+                <span id="switch-text">还没有账号？</span>
+                <button id="switch-btn" class="switch-btn">立即注册</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主应用内容 -->
+    <div id="app-container" class="container" style="display: none;">
         <header class="header">
             <div class="date-display">
                 <h1 id="current-date">2026年4月26日 星期日</h1>
+            </div>
+            <div class="user-info">
+                <span id="welcome-text">欢迎，用户</span>
+                <button id="logout-btn" class="logout-btn">退出登录</button>
             </div>
             <div class="theme-toggle">
                 <button id="theme-btn" class="theme-btn">
@@ -28,6 +56,10 @@
             <div class="summary-item">
                 <span class="summary-label">当日总热量</span>
                 <span class="summary-value" id="total-calories">0 kcal</span>
+            </div>
+            <div class="summary-actions">
+                <button id="save-plan-btn" class="save-plan-btn">保存今日计划</button>
+                <button id="view-history-btn" class="view-history-btn">查看历史</button>
             </div>
         </div>
 
@@ -114,6 +146,23 @@
                 </div>
             </aside>
         </div>
+    </div>
+
+    <!-- 历史记录模态框 -->
+    <div id="history-modal" class="modal">
+        <div class="modal-content history-modal">
+            <h2 class="modal-title">历史计划</h2>
+            <button id="close-history-btn" class="close-modal-btn">&times;</button>
+            <div id="history-list" class="history-list">
+                <!-- 历史记录由JS动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 成功提示 -->
+    <div id="success-toast" class="toast success-toast">
+        <span class="toast-icon">✓</span>
+        <span id="toast-message">操作成功</span>
     </div>
 
     <script src="script.js"></script>
