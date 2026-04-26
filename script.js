@@ -323,15 +323,16 @@ async function loadDishes() {
             const formattedDish = {
                 id: dish.id,
                 name: dish.name,
-                price: dish.price,
-                calories: dish.calories,
+                price: parseFloat(dish.price),
+                calories: parseInt(dish.calories),
                 category: dish.category,
                 icon: dish.icon,
                 emoji: dish.icon
             };
             
-            if (menuData[dish.meal_type]) {
-                menuData[dish.meal_type].push(formattedDish);
+            const mealType = dish.meal_type;
+            if (menuData[mealType]) {
+                menuData[mealType].push(formattedDish);
             }
         });
     } catch (error) {
@@ -358,11 +359,11 @@ async function loadTodayPlans() {
                     selectedItems[mealType] = todayPlans[mealType].map(plan => ({
                         id: plan.dishId,
                         name: plan.name,
-                        price: plan.price,
-                        calories: plan.calories,
+                        price: parseFloat(plan.price),
+                        calories: parseInt(plan.calories),
                         icon: plan.icon,
                         emoji: plan.icon,
-                        quantity: plan.quantity
+                        quantity: parseInt(plan.quantity)
                     }));
                 }
             });
