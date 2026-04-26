@@ -25,9 +25,13 @@ CREATE TABLE IF NOT EXISTS dishes (
     category VARCHAR(50) NOT NULL,
     icon VARCHAR(10) NOT NULL,
     meal_type ENUM('breakfast', 'lunch', 'dinner') NOT NULL,
+    image_url VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
+
+-- 为已存在的 dishes 表添加 image_url 字段
+ALTER TABLE dishes ADD COLUMN IF NOT EXISTS image_url VARCHAR(255) NULL;
 
 -- 创建膳食计划表
 CREATE TABLE IF NOT EXISTS meal_plans (

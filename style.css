@@ -176,6 +176,94 @@ body {
     background-color: var(--bg-secondary);
 }
 
+.image-upload-area {
+    width: 100%;
+    min-height: 120px;
+    border: 2px dashed var(--border-color);
+    border-radius: 12px;
+    background-color: var(--bg-tertiary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.image-upload-area:hover {
+    border-color: var(--accent-color);
+    background-color: var(--bg-secondary);
+}
+
+.image-upload-area.drag-over {
+    border-color: var(--accent-color);
+    background-color: var(--bg-secondary);
+    transform: scale(1.02);
+}
+
+.image-upload-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px;
+}
+
+.upload-icon {
+    font-size: 2rem;
+}
+
+.upload-text {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.upload-hint {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.image-preview-container {
+    width: 100%;
+    height: 120px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#image-preview {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.remove-image-btn {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background-color: var(--danger-color);
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    z-index: 10;
+}
+
+.remove-image-btn:hover {
+    background-color: #dc2626;
+    transform: scale(1.1);
+}
+
 .error-message {
     color: var(--danger-color);
     font-size: 0.875rem;
@@ -455,15 +543,32 @@ body {
 }
 
 /* Emoji 容器样式 - 菜品卡片 */
-.dish-emoji-container {
+.dish-media-container {
     width: 100%;
     height: 120px;
     display: flex;
     align-items: center;
     justify-content: center;
     background: var(--bg-secondary);
-    font-size: 4rem;
     border-bottom: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+.dish-emoji-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+}
+
+.dish-image {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
 }
 
 .dish-info {
@@ -924,9 +1029,18 @@ body {
         gap: 12px;
     }
 
-    .dish-emoji-container {
+    .dish-media-container {
         height: 100px;
+    }
+
+    .dish-emoji-container {
+        height: 100%;
         font-size: 3rem;
+    }
+
+    .dish-image {
+        width: 50px;
+        height: 50px;
     }
 
     .dish-info {
@@ -962,9 +1076,18 @@ body {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .dish-emoji-container {
+    .dish-media-container {
         height: 90px;
+    }
+
+    .dish-emoji-container {
+        height: 100%;
         font-size: 2.5rem;
+    }
+
+    .dish-image {
+        width: 50px;
+        height: 50px;
     }
 
     .selected-item {
@@ -1006,9 +1129,18 @@ body {
         grid-template-columns: 1fr;
     }
 
-    .dish-emoji-container {
+    .dish-media-container {
         height: 100px;
+    }
+
+    .dish-emoji-container {
+        height: 100%;
         font-size: 3rem;
+    }
+
+    .dish-image {
+        width: 50px;
+        height: 50px;
     }
 }
 

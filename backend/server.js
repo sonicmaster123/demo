@@ -4,6 +4,9 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
 
 dotenv.config();
 
@@ -12,6 +15,47 @@ const port = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
+
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+app.use('/api/uploads', express.static(uploadsDir));
+
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        cb(null, uploadsDir);
+    },
+    filename: function (req, file, cb) {
+        const timestamp = Date.now();
+        const originalName = file.originalname;
+        const ext = path.extname(originalName);
+        const baseName = path.basename(originalName, ext);
+        const safeBaseName = baseName.replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]/g, '_');
+        cb(null, `${timestamp}_${safeBaseName}${ext}`);
+    }
+});
+
+const fileFilter = (req, file, cb) => {
+    const allowedTypes = /jpeg|jpg|png/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype);
+
+    if (extname && mimetype) {
+        return cb(null, true);
+    } else {
+        cb(new Error('只支持上传 JPG/PNG 格式的图片'), false);
+    }
+};
+
+const upload = multer({
+    storage: storage,
+    fileFilter: fileFilter,
+    limits: {
+        fileSize: 2 * 1024 * 1024
+    }
+});
 
 const db = mysql.createConnection({
     host: process.env.DB_HOST || 'localhost',
@@ -235,10 +279,10 @@ app.get('/api/dishes', authenticateToken, (req, res) => {
 });
 
 app.post('/api/dishes', authenticateToken, requireAdmin, (req, res) => {
-    const { name, price, calories, category, mealType, icon } = req.body;
+    const { name, price, calories, category, mealType, icon, imageUrl } = req.body;
 
     if (!name || !price || !calories || !category || !mealType || !icon) {
-        return res.status(400).json({ error: '所有字段都是必填的' });
+        return res.status(400).json({ error: '必填字段不能为空' });
     }
 
     const validMealTypes = ['breakfast', 'lunch', 'dinner'];
@@ -247,11 +291,11 @@ app.post('/api/dishes', authenticateToken, requireAdmin, (req, res) => {
     }
 
     const sql = `
-        INSERT INTO dishes (name, price, calories, category, meal_type, icon)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO dishes (name, price, calories, category, meal_type, icon, image_url)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
     `;
 
-    db.query(sql, [name, price, calories, category, mealType, icon], (err, result) => {
+    db.query(sql, [name, price, calories, category, mealType, icon, imageUrl || null], (err, result) => {
         if (err) {
             console.error('添加菜品失败:', err);
             return res.status(500).json({ error: '服务器错误' });
@@ -266,7 +310,8 @@ app.post('/api/dishes', authenticateToken, requireAdmin, (req, res) => {
                 calories,
                 category,
                 meal_type: mealType,
-                icon
+                icon,
+                image_url: imageUrl
             }
         });
     });
@@ -354,7 +399,8 @@ app.get('/api/meal-plans', authenticateToken, (req, res) => {
             d.price,
             d.calories,
             d.icon,
-            d.category
+            d.category,
+            d.image_url
         FROM meal_plans mp
         JOIN dishes d ON mp.dish_id = d.id
         WHERE mp.user_id = ?
@@ -395,6 +441,7 @@ app.get('/api/meal-plans', authenticateToken, (req, res) => {
                 calories: plan.calories,
                 icon: plan.icon,
                 category: plan.category,
+                imageUrl: plan.image_url,
                 mealType: plan.meal_type,
                 quantity: plan.quantity
             };
@@ -422,7 +469,8 @@ app.get('/api/meal-plans/history', authenticateToken, (req, res) => {
             d.price,
             d.calories,
             d.icon,
-            d.category
+            d.category,
+            d.image_url
         FROM meal_plans mp
         JOIN dishes d ON mp.dish_id = d.id
         WHERE mp.user_id = ?
@@ -456,6 +504,7 @@ app.get('/api/meal-plans/history', authenticateToken, (req, res) => {
                 calories: plan.calories,
                 icon: plan.icon,
                 category: plan.category,
+                imageUrl: plan.image_url,
                 mealType: plan.meal_type,
                 quantity: plan.quantity
             };
@@ -469,6 +518,30 @@ app.get('/api/meal-plans/history', authenticateToken, (req, res) => {
         }));
 
         res.json(historyList);
+    });
+});
+
+app.post('/api/upload', authenticateToken, requireAdmin, (req, res) => {
+    upload.single('image')(req, res, function (err) {
+        if (err instanceof multer.MulterError) {
+            if (err.code === 'LIMIT_FILE_SIZE') {
+                return res.status(400).json({ error: '图片大小不能超过 2MB' });
+            }
+            return res.status(400).json({ error: err.message });
+        } else if (err) {
+            return res.status(400).json({ error: err.message });
+        }
+
+        if (!req.file) {
+            return res.status(400).json({ error: '请选择要上传的图片' });
+        }
+
+        const imageUrl = `/api/uploads/${req.file.filename}`;
+        res.json({
+            message: '图片上传成功',
+            imageUrl: imageUrl,
+            filename: req.file.filename
+        });
     });
 });
 

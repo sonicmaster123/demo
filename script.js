@@ -19,6 +19,7 @@ let selectedItems = {
 
 let isDarkTheme = false;
 let currentDate = null;
+let currentUploadingImage = null;
 
 document.addEventListener('DOMContentLoaded', function() {
     initDate();
@@ -336,7 +337,8 @@ async function loadDishes() {
                 calories: parseInt(dish.calories),
                 category: dish.category,
                 icon: dish.icon,
-                emoji: dish.icon
+                emoji: dish.icon,
+                imageUrl: dish.image_url
             };
             
             const mealType = dish.meal_type;
@@ -372,6 +374,7 @@ async function loadTodayPlans() {
                         calories: parseInt(plan.calories),
                         icon: plan.icon,
                         emoji: plan.icon,
+                        imageUrl: plan.imageUrl,
                         quantity: parseInt(plan.quantity)
                     }));
                 }
@@ -584,9 +587,29 @@ function createDishCard(dish, timePeriod) {
     card.dataset.dishId = dish.id;
     card.dataset.timePeriod = timePeriod;
     
-    const emojiContainer = document.createElement('div');
-    emojiContainer.className = 'dish-emoji-container';
-    emojiContainer.textContent = dish.emoji;
+    const mediaContainer = document.createElement('div');
+    mediaContainer.className = 'dish-media-container';
+    
+    if (dish.imageUrl) {
+        const img = document.createElement('img');
+        img.className = 'dish-image';
+        img.alt = dish.name;
+        img.src = `${API_BASE_URL.replace('/api', '')}${dish.imageUrl}`;
+        img.onerror = function() {
+            this.style.display = 'none';
+            const fallback = document.createElement('div');
+            fallback.className = 'dish-emoji-container';
+            fallback.textContent = dish.emoji;
+            mediaContainer.innerHTML = '';
+            mediaContainer.appendChild(fallback);
+        };
+        mediaContainer.appendChild(img);
+    } else {
+        const emojiContainer = document.createElement('div');
+        emojiContainer.className = 'dish-emoji-container';
+        emojiContainer.textContent = dish.emoji;
+        mediaContainer.appendChild(emojiContainer);
+    }
     
     const infoDiv = document.createElement('div');
     infoDiv.className = 'dish-info';
@@ -598,7 +621,7 @@ function createDishCard(dish, timePeriod) {
         </div>
     `;
     
-    card.appendChild(emojiContainer);
+    card.appendChild(mediaContainer);
     card.appendChild(infoDiv);
     
     card.addEventListener('click', function() {
@@ -747,6 +770,7 @@ function showToast(message) {
 function showAddDishModal() {
     document.getElementById('add-dish-modal').classList.add('active');
     initEmojiPicker();
+    initImageUpload();
 }
 
 function hideAddDishModal() {
@@ -757,6 +781,7 @@ function hideAddDishModal() {
 function resetAddDishForm() {
     document.getElementById('add-dish-form').reset();
     document.getElementById('dish-icon').value = '🍗';
+    document.getElementById('dish-image-url').value = '';
     document.getElementById('add-dish-error').textContent = '';
     
     const emojiOptions = document.querySelectorAll('.emoji-option');
@@ -766,19 +791,139 @@ function resetAddDishForm() {
             option.classList.add('selected');
         }
     });
+
+    resetImagePreview();
 }
 
-function initEmojiPicker() {
-    const emojiOptions = document.querySelectorAll('.emoji-option');
-    const dishIconInput = document.getElementById('dish-icon');
+function resetImagePreview() {
+    const previewContainer = document.getElementById('image-preview-container');
+    const placeholder = document.getElementById('image-upload-placeholder');
+    const previewImg = document.getElementById('image-preview');
     
-    emojiOptions.forEach(option => {
-        option.addEventListener('click', function() {
-            emojiOptions.forEach(opt => opt.classList.remove('selected'));
-            this.classList.add('selected');
-            dishIconInput.value = this.dataset.emoji;
+    if (previewContainer) {
+        previewContainer.style.display = 'none';
+    }
+    if (placeholder) {
+        placeholder.style.display = 'flex';
+    }
+    if (previewImg) {
+        previewImg.src = '';
+    }
+    document.getElementById('dish-image-url').value = '';
+    currentUploadingImage = null;
+}
+
+function initImageUpload() {
+    const uploadArea = document.getElementById('image-upload-area');
+    const fileInput = document.getElementById('dish-image');
+    const removeBtn = document.getElementById('remove-image-btn');
+
+    if (uploadArea && fileInput) {
+        uploadArea.addEventListener('click', function(e) {
+            if (!e.target.classList.contains('remove-image-btn')) {
+                fileInput.click();
+            }
         });
+
+        fileInput.addEventListener('change', handleImageSelect);
+
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileUpload(files[0]);
+            }
+        });
+    }
+
+    if (removeBtn) {
+        removeBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            resetImagePreview();
+        });
+    }
+}
+
+function handleImageSelect(e) {
+    const file = e.target.files[0];
+    if (file) {
+        handleFileUpload(file);
+    }
+}
+
+async function handleFileUpload(file) {
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+    if (!allowedTypes.includes(file.type)) {
+        showToast('只支持上传 JPG/PNG 格式的图片');
+        return;
+    }
+
+    const maxSize = 2 * 1024 * 1024;
+    if (file.size > maxSize) {
+        showToast('图片大小不能超过 2MB');
+        return;
+    }
+
+    const previewContainer = document.getElementById('image-preview-container');
+    const placeholder = document.getElementById('image-upload-placeholder');
+    const previewImg = document.getElementById('image-preview');
+    const errorMessage = document.getElementById('add-dish-error');
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        previewImg.src = e.target.result;
+        previewContainer.style.display = 'block';
+        placeholder.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+
+    errorMessage.textContent = '图片上传中...';
+    currentUploadingImage = file;
+
+    try {
+        const imageUrl = await uploadImageToServer(file);
+        document.getElementById('dish-image-url').value = imageUrl;
+        errorMessage.textContent = '';
+    } catch (error) {
+        console.error('图片上传失败:', error);
+        errorMessage.textContent = error.message || '图片上传失败';
+        resetImagePreview();
+    }
+}
+
+async function uploadImageToServer(file) {
+    const formData = new FormData();
+    formData.append('image', file);
+
+    await refreshTokenIfNeeded();
+
+    const response = await fetch(`${API_BASE_URL}/upload`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${accessToken}`
+        },
+        body: formData
     });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || '上传失败');
+    }
+
+    const data = await response.json();
+    return data.imageUrl;
 }
 
 async function handleAddDishSubmit(e) {
@@ -790,6 +935,7 @@ async function handleAddDishSubmit(e) {
     const category = document.getElementById('dish-category').value.trim();
     const mealType = document.getElementById('dish-meal-type').value;
     const icon = document.getElementById('dish-icon').value;
+    const imageUrl = document.getElementById('dish-image-url').value || null;
     
     const errorMessage = document.getElementById('add-dish-error');
     const addDishBtn = document.getElementById('add-dish-btn');
@@ -812,7 +958,8 @@ async function handleAddDishSubmit(e) {
                 calories,
                 category,
                 mealType,
-                icon
+                icon,
+                imageUrl
             })
         });
         
