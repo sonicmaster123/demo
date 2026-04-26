@@ -26,7 +26,39 @@ db.connect((err) => {
         return;
     }
     console.log('数据库连接成功');
+    initAdminAccount();
 });
+
+async function initAdminAccount() {
+    const adminUsername = 'admin';
+    const adminPassword = 'admin123';
+    
+    const checkSql = 'SELECT * FROM users WHERE username = ?';
+    db.query(checkSql, [adminUsername], async (err, results) => {
+        if (err) {
+            console.error('检查管理员账号失败:', err);
+            return;
+        }
+        
+        if (results.length === 0) {
+            try {
+                const hashedPassword = await bcrypt.hash(adminPassword, 10);
+                const insertSql = 'INSERT INTO users (username, password, role) VALUES (?, ?, ?)';
+                db.query(insertSql, [adminUsername, hashedPassword, 'admin'], (err, result) => {
+                    if (err) {
+                        console.error('创建管理员账号失败:', err);
+                        return;
+                    }
+                    console.log('管理员账号创建成功: admin/admin123');
+                });
+            } catch (err) {
+                console.error('密码加密失败:', err);
+            }
+        } else {
+            console.log('管理员账号已存在');
+        }
+    });
+}
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '15m';
@@ -52,15 +84,22 @@ const authenticateToken = (req, res, next) => {
     });
 };
 
+const requireAdmin = (req, res, next) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: '需要管理员权限' });
+    }
+    next();
+};
+
 const generateTokens = (user) => {
     const accessToken = jwt.sign(
-        { id: user.id, username: user.username },
+        { id: user.id, username: user.username, role: user.role },
         JWT_SECRET,
         { expiresIn: JWT_EXPIRES_IN }
     );
 
     const refreshToken = jwt.sign(
-        { id: user.id, username: user.username },
+        { id: user.id, username: user.username, role: user.role },
         JWT_SECRET,
         { expiresIn: JWT_REFRESH_EXPIRES_IN }
     );
@@ -147,7 +186,8 @@ app.post('/api/login', (req, res) => {
                 message: '登录成功',
                 user: {
                     id: user.id,
-                    username: user.username
+                    username: user.username,
+                    role: user.role || 'user'
                 },
                 tokens: {
                     accessToken: tokens.accessToken,
@@ -191,6 +231,44 @@ app.get('/api/dishes', authenticateToken, (req, res) => {
         }
 
         res.json(results);
+    });
+});
+
+app.post('/api/dishes', authenticateToken, requireAdmin, (req, res) => {
+    const { name, price, calories, category, mealType, icon } = req.body;
+
+    if (!name || !price || !calories || !category || !mealType || !icon) {
+        return res.status(400).json({ error: '所有字段都是必填的' });
+    }
+
+    const validMealTypes = ['breakfast', 'lunch', 'dinner'];
+    if (!validMealTypes.includes(mealType)) {
+        return res.status(400).json({ error: '无效的餐食类型' });
+    }
+
+    const sql = `
+        INSERT INTO dishes (name, price, calories, category, meal_type, icon)
+        VALUES (?, ?, ?, ?, ?, ?)
+    `;
+
+    db.query(sql, [name, price, calories, category, mealType, icon], (err, result) => {
+        if (err) {
+            console.error('添加菜品失败:', err);
+            return res.status(500).json({ error: '服务器错误' });
+        }
+
+        res.status(201).json({
+            message: '菜品添加成功',
+            dish: {
+                id: result.insertId,
+                name,
+                price,
+                calories,
+                category,
+                meal_type: mealType,
+                icon
+            }
+        });
     });
 });
 

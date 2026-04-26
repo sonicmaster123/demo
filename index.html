@@ -38,6 +38,7 @@
             </div>
             <div class="user-info">
                 <span id="welcome-text">欢迎，用户</span>
+                <button id="manage-dishes-btn" class="manage-dishes-btn" style="display: none;">管理菜品</button>
                 <button id="logout-btn" class="logout-btn">退出登录</button>
             </div>
             <div class="theme-toggle">
@@ -156,6 +157,72 @@
             <div id="history-list" class="history-list">
                 <!-- 历史记录由JS动态生成 -->
             </div>
+        </div>
+    </div>
+
+    <!-- 添加菜品模态框 -->
+    <div id="add-dish-modal" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-title">添加菜品</h2>
+            <button id="close-add-dish-btn" class="close-modal-btn">&times;</button>
+            <form id="add-dish-form">
+                <div class="form-group">
+                    <label for="dish-name">菜品名称</label>
+                    <input type="text" id="dish-name" name="dish-name" required placeholder="请输入菜品名称">
+                </div>
+                <div class="form-group">
+                    <label for="dish-price">价格</label>
+                    <input type="number" id="dish-price" name="dish-price" required placeholder="请输入价格" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="dish-calories">热量</label>
+                    <input type="number" id="dish-calories" name="dish-calories" required placeholder="请输入热量（kcal）" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="dish-category">分类</label>
+                    <input type="text" id="dish-category" name="dish-category" required placeholder="请输入分类（如：川菜、家常菜等）">
+                </div>
+                <div class="form-group">
+                    <label for="dish-meal-type">餐食类型</label>
+                    <select id="dish-meal-type" name="dish-meal-type" required>
+                        <option value="breakfast">早餐</option>
+                        <option value="lunch">午餐</option>
+                        <option value="dinner">晚餐</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>图标（Emoji）</label>
+                    <div class="emoji-picker" id="emoji-picker">
+                        <span class="emoji-option" data-emoji="🍗">🍗</span>
+                        <span class="emoji-option" data-emoji="🍖">🍖</span>
+                        <span class="emoji-option" data-emoji="🥬">🥬</span>
+                        <span class="emoji-option" data-emoji="🍳">🍳</span>
+                        <span class="emoji-option" data-emoji="🌶️">🌶️</span>
+                        <span class="emoji-option" data-emoji="🍯">🍯</span>
+                        <span class="emoji-option" data-emoji="🐟">🐟</span>
+                        <span class="emoji-option" data-emoji="🥦">🥦</span>
+                        <span class="emoji-option" data-emoji="🍚">🍚</span>
+                        <span class="emoji-option" data-emoji="🍄">🍄</span>
+                        <span class="emoji-option" data-emoji="🥒">🥒</span>
+                        <span class="emoji-option" data-emoji="🥣">🥣</span>
+                        <span class="emoji-option" data-emoji="🥟">🥟</span>
+                        <span class="emoji-option" data-emoji="🥞">🥞</span>
+                        <span class="emoji-option" data-emoji="🥛">🥛</span>
+                        <span class="emoji-option" data-emoji="🥪">🥪</span>
+                        <span class="emoji-option" data-emoji="🍔">🍔</span>
+                        <span class="emoji-option" data-emoji="🍕">🍕</span>
+                        <span class="emoji-option" data-emoji="🍜">🍜</span>
+                        <span class="emoji-option" data-emoji="🍲">🍲</span>
+                        <span class="emoji-option" data-emoji="🍱">🍱</span>
+                        <span class="emoji-option" data-emoji="🍣">🍣</span>
+                        <span class="emoji-option" data-emoji="🥗">🥗</span>
+                        <span class="emoji-option" data-emoji="🍝">🍝</span>
+                    </div>
+                    <input type="hidden" id="dish-icon" name="dish-icon" value="🍗">
+                </div>
+                <div id="add-dish-error" class="error-message"></div>
+                <button type="submit" id="add-dish-btn" class="auth-btn">添加菜品</button>
+            </form>
         </div>
     </div>
 
