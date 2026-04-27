@@ -21,6 +21,8 @@ if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
+const frontendDir = path.join(__dirname, '..');
+app.use(express.static(frontendDir));
 app.use('/uploads', express.static(uploadsDir));
 
 const storage = multer.diskStorage({
@@ -53,21 +55,44 @@ const upload = multer({
     }
 });
 
-const db = mysql.createConnection({
+const db = mysql.createPool({
     host: process.env.DB_HOST || 'localhost',
     port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 3306,
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || 'zhangxiang123',
-    database: process.env.DB_NAME || 'meal_planner'
+    database: process.env.DB_NAME || 'meal_planner',
+    connectionLimit: 10,
+    waitForConnections: true,
+    queueLimit: 0,
+    acquireTimeout: 60000,
+    timeout: 60000,
+    reconnect: true
 });
 
-db.connect((err) => {
+db.getConnection((err, connection) => {
     if (err) {
         console.error('数据库连接失败:', err);
         return;
     }
     console.log('数据库连接成功');
     initAdminAccount();
+    connection.release();
+});
+
+db.on('connection', (connection) => {
+    console.log('新的数据库连接已建立');
+});
+
+db.on('acquire', (connection) => {
+    console.log('数据库连接已获取');
+});
+
+db.on('release', (connection) => {
+    console.log('数据库连接已释放');
+});
+
+db.on('error', (err) => {
+    console.error('数据库连接池错误:', err);
 });
 
 async function initAdminAccount() {

@@ -20,6 +20,10 @@ let selectedItems = {
 let isDarkTheme = false;
 let currentDate = null;
 
+const DAILY_CALORIE_LIMIT = 2000;
+let pendingHighCalorieDish = null;
+let pendingHighCalorieTimePeriod = null;
+
 document.addEventListener('DOMContentLoaded', function() {
     initDate();
     checkAuth();
@@ -316,6 +320,7 @@ async function initApp() {
     await loadDishes();
     await loadTodayPlans();
     renderMenu();
+    updateSmartRecommend();
 }
 
 async function uploadImage(file) {
@@ -637,8 +642,14 @@ function createDishCard(dish, timePeriod) {
     const walkMinutes = Math.ceil(dish.calories / 5);
     const runMinutes = Math.ceil(dish.calories / 10);
     
+    const isLowCal = dish.calories < 200;
+    const lowCalTag = isLowCal ? '<span class="low-cal-tag" style="margin-left: 8px;">🌱低卡</span>' : '';
+    
     infoDiv.innerHTML = `
-        <h3 class="dish-name">${dish.name}</h3>
+        <h3 class="dish-name" style="display: flex; align-items: center;">
+            ${dish.name}
+            ${lowCalTag}
+        </h3>
         <div class="dish-details">
             <span class="dish-price">¥${dish.price.toFixed(2)}</span>
             <span class="dish-calories">${dish.calories} kcal</span>
@@ -672,6 +683,13 @@ function createDishCard(dish, timePeriod) {
 }
 
 function addToSelected(dish, timePeriod) {
+    if (dish.calories > 500) {
+        pendingHighCalorieDish = dish;
+        pendingHighCalorieTimePeriod = timePeriod;
+        showHighCalorieModal(dish, timePeriod);
+        return;
+    }
+    
     const existingItem = selectedItems[timePeriod].find(item => item.id === dish.id);
     
     if (existingItem) {
@@ -685,6 +703,123 @@ function addToSelected(dish, timePeriod) {
     
     renderSelectedItems(timePeriod);
     updateSummary();
+}
+
+function getAlternativeDishes(originalDish, timePeriod, limit = 2) {
+    const dishes = menuData[timePeriod] || [];
+    
+    const alternatives = dishes
+        .filter(dish => dish.id !== originalDish.id && dish.calories < originalDish.calories)
+        .sort((a, b) => a.calories - b.calories)
+        .slice(0, limit);
+    
+    return alternatives;
+}
+
+function showHighCalorieModal(dish, timePeriod) {
+    const modal = document.getElementById('high-calorie-modal');
+    const highCalorieInfo = document.getElementById('high-calorie-info');
+    const recommendAlternatives = document.getElementById('recommend-alternatives');
+    
+    if (!modal || !highCalorieInfo || !recommendAlternatives) return;
+    
+    highCalorieInfo.innerHTML = `
+        <div class="high-cal-dish-item">
+            <span class="high-cal-dish-icon">${dish.emoji}</span>
+            <div class="high-cal-dish-details">
+                <div class="high-cal-dish-name">${dish.name}</div>
+                <div class="high-cal-dish-calories">${dish.calories} kcal</div>
+            </div>
+        </div>
+        <div class="high-cal-warning-text">
+            这道菜热量较高（>500 kcal），建议选择更低热量的替代品。
+            如果仍然添加，请注意控制今日总热量摄入。
+        </div>
+    `;
+    
+    const alternatives = getAlternativeDishes(dish, timePeriod);
+    
+    if (alternatives.length > 0) {
+        recommendAlternatives.innerHTML = `
+            <div class="alternatives-title">
+                <span>🥗</span>
+                <span>推荐更低热量的替代品</span>
+            </div>
+            <div class="alternatives-list" id="alternatives-list">
+                ${alternatives.map(alt => `
+                    <div class="alternative-dish-card" data-dish-id="${alt.id}">
+                        <span class="alternative-dish-icon">${alt.emoji}</span>
+                        <div class="alternative-dish-info">
+                            <div class="alternative-dish-name">${alt.name}</div>
+                            <div class="alternative-dish-meta">
+                                <span class="alternative-dish-calories">${alt.calories} kcal</span>
+                                <span class="calorie-diff">（比原菜品少 ${dish.calories - alt.calories} kcal）</span>
+                                ${alt.calories < 200 ? '<span class="low-cal-tag">🌱低卡</span>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+        
+        const alternativesList = recommendAlternatives.querySelector('#alternatives-list');
+        if (alternativesList) {
+            alternativesList.querySelectorAll('.alternative-dish-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const dishId = parseInt(this.dataset.dishId);
+                    const selectedAlternative = alternatives.find(alt => alt.id === dishId);
+                    
+                    if (selectedAlternative) {
+                        hideHighCalorieModal();
+                        addToSelectedDirectly(selectedAlternative, timePeriod);
+                        showToast(`已添加替代菜品：${selectedAlternative.name}`);
+                    }
+                });
+            });
+        }
+    } else {
+        recommendAlternatives.innerHTML = `
+            <div class="alternatives-title">
+                <span>ℹ️</span>
+                <span>暂无更低热量的替代品</span>
+            </div>
+        `;
+    }
+    
+    modal.classList.add('active');
+}
+
+function hideHighCalorieModal() {
+    const modal = document.getElementById('high-calorie-modal');
+    if (modal) {
+        modal.classList.remove('active');
+    }
+    pendingHighCalorieDish = null;
+    pendingHighCalorieTimePeriod = null;
+}
+
+function addToSelectedDirectly(dish, timePeriod) {
+    const existingItem = selectedItems[timePeriod].find(item => item.id === dish.id);
+    
+    if (existingItem) {
+        existingItem.quantity += 1;
+    } else {
+        selectedItems[timePeriod].push({
+            ...dish,
+            quantity: 1
+        });
+    }
+    
+    renderSelectedItems(timePeriod);
+    updateSummary();
+}
+
+function handleStillAdd() {
+    if (pendingHighCalorieDish && pendingHighCalorieTimePeriod) {
+        addToSelectedDirectly(pendingHighCalorieDish, pendingHighCalorieTimePeriod);
+        showToast(`已添加：${pendingHighCalorieDish.name}`);
+    }
+    hideHighCalorieModal();
 }
 
 function renderSelectedItems(timePeriod) {
@@ -787,6 +922,130 @@ function updateSummary() {
     
     document.getElementById('total-price').textContent = `¥${totalPrice.toFixed(2)}`;
     document.getElementById('total-calories').textContent = `${totalCalories} kcal`;
+    
+    updateCaloriesProgress(totalCalories);
+}
+
+function updateCaloriesProgress(currentCalories) {
+    const caloriesText = document.getElementById('calories-text');
+    const caloriesProgress = document.getElementById('calories-progress');
+    
+    if (!caloriesText || !caloriesProgress) return;
+    
+    caloriesText.textContent = `${currentCalories} / ${DAILY_CALORIE_LIMIT} kcal`;
+    
+    const percentage = Math.min((currentCalories / DAILY_CALORIE_LIMIT) * 100, 100);
+    
+    caloriesProgress.style.width = `${percentage}%`;
+    
+    caloriesProgress.classList.remove('green', 'orange', 'red');
+    
+    if (percentage < 80) {
+        caloriesProgress.classList.add('green');
+    } else if (percentage <= 100) {
+        caloriesProgress.classList.add('orange');
+    } else {
+        caloriesProgress.classList.add('red');
+        caloriesProgress.style.width = '100%';
+    }
+}
+
+function getCurrentMealTime() {
+    const hour = new Date().getHours();
+    
+    if (hour >= 6 && hour < 9) {
+        return 'breakfast';
+    } else if (hour >= 11 && hour < 14) {
+        return 'lunch';
+    } else if (hour >= 17 && hour < 20) {
+        return 'dinner';
+    } else {
+        if (hour < 6) {
+            return 'breakfast';
+        } else if (hour >= 20) {
+            return 'dinner';
+        } else {
+            return 'lunch';
+        }
+    }
+}
+
+function getMealTimeName(mealType) {
+    const names = {
+        breakfast: '早餐',
+        lunch: '午餐',
+        dinner: '晚餐'
+    };
+    return names[mealType] || '早餐';
+}
+
+function getLowCalDishes(mealType, maxCalories = 200, limit = 3) {
+    const dishes = menuData[mealType] || [];
+    
+    const lowCalDishes = dishes
+        .filter(dish => dish.calories < maxCalories)
+        .sort((a, b) => a.calories - b.calories)
+        .slice(0, limit);
+    
+    return lowCalDishes;
+}
+
+function updateSmartRecommend() {
+    const currentMealTime = getCurrentMealTime();
+    const currentMealTitle = document.getElementById('current-meal-title');
+    const recommendDishes = document.getElementById('recommend-dishes');
+    const addAllBtn = document.getElementById('add-all-btn');
+    
+    if (!currentMealTitle || !recommendDishes || !addAllBtn) return;
+    
+    currentMealTitle.textContent = `当前时段：${getMealTimeName(currentMealTime)}`;
+    
+    const lowCalDishes = getLowCalDishes(currentMealTime);
+    
+    if (lowCalDishes.length === 0) {
+        recommendDishes.innerHTML = '<div class="empty-message">暂无低卡推荐菜品</div>';
+        addAllBtn.style.display = 'none';
+        return;
+    }
+    
+    addAllBtn.style.display = 'block';
+    
+    recommendDishes.innerHTML = '';
+    
+    lowCalDishes.forEach(dish => {
+        const dishCard = createRecommendDishCard(dish, currentMealTime);
+        recommendDishes.appendChild(dishCard);
+    });
+    
+    addAllBtn.onclick = function() {
+        lowCalDishes.forEach(dish => {
+            addToSelected(dish, currentMealTime);
+        });
+        showToast(`已添加${lowCalDishes.length}个低卡菜品`);
+    };
+}
+
+function createRecommendDishCard(dish, timePeriod) {
+    const card = document.createElement('div');
+    card.className = 'recommend-dish-card';
+    
+    card.innerHTML = `
+        <span class="recommend-dish-icon">${dish.emoji}</span>
+        <div class="recommend-dish-info">
+            <div class="recommend-dish-name">${dish.name}</div>
+            <div class="recommend-dish-meta">
+                <span class="recommend-dish-calories">${dish.calories} kcal</span>
+                <span class="low-cal-tag">🌱低卡</span>
+            </div>
+        </div>
+    `;
+    
+    card.addEventListener('click', function() {
+        addToSelected(dish, timePeriod);
+        showToast(`已添加 ${dish.name}`);
+    });
+    
+    return card;
 }
 
 let toastTimeout = null;
@@ -1099,6 +1358,30 @@ function initEventListeners() {
         editDishModal.addEventListener('click', function(e) {
             if (e.target === editDishModal) {
                 hideEditDishModal();
+            }
+        });
+    }
+
+    const closeHighCalorieBtn = document.getElementById('close-high-calorie-btn');
+    if (closeHighCalorieBtn) {
+        closeHighCalorieBtn.addEventListener('click', hideHighCalorieModal);
+    }
+
+    const stillAddBtn = document.getElementById('still-add-btn');
+    if (stillAddBtn) {
+        stillAddBtn.addEventListener('click', handleStillAdd);
+    }
+
+    const cancelAddBtn = document.getElementById('cancel-add-btn');
+    if (cancelAddBtn) {
+        cancelAddBtn.addEventListener('click', hideHighCalorieModal);
+    }
+
+    const highCalorieModal = document.getElementById('high-calorie-modal');
+    if (highCalorieModal) {
+        highCalorieModal.addEventListener('click', function(e) {
+            if (e.target === highCalorieModal) {
+                hideHighCalorieModal();
             }
         });
     }
