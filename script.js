@@ -351,6 +351,7 @@ async function loadDishes() {
         };
 
         dishes.forEach(dish => {
+            const mealType = dish.meal_type;
             const formattedDish = {
                 id: dish.id,
                 name: dish.name,
@@ -359,10 +360,10 @@ async function loadDishes() {
                 category: dish.category,
                 icon: dish.icon,
                 emoji: dish.icon,
-                imageUrl: dish.image_url
+                imageUrl: dish.image_url,
+                mealType: mealType
             };
             
-            const mealType = dish.meal_type;
             if (menuData[mealType]) {
                 menuData[mealType].push(formattedDish);
             }
