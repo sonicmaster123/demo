@@ -1116,6 +1116,7 @@ function showEditDishModal(dish) {
     document.getElementById('edit-dish-meal-type').value = dish.mealType || dish.meal_type || 'breakfast';
     document.getElementById('edit-dish-icon').value = dish.icon || '🍗';
     document.getElementById('edit-dish-image-url').value = dish.imageUrl || '';
+    document.getElementById('edit-remove-image-flag').value = 'false';
 
     const emojiOptions = document.querySelectorAll('#edit-emoji-picker .emoji-option');
     emojiOptions.forEach(option => {
@@ -1128,15 +1129,22 @@ function showEditDishModal(dish) {
     const imagePreview = document.getElementById('edit-image-preview');
     const imagePlaceholder = document.getElementById('edit-image-placeholder');
     const previewImg = document.getElementById('edit-preview-img');
+    const removeImageBtn = document.getElementById('edit-remove-image-btn');
 
     if (dish.imageUrl) {
         previewImg.src = `${API_BASE_URL.replace('/api', '')}/${dish.imageUrl}`;
         imagePreview.style.display = 'block';
         imagePlaceholder.style.display = 'none';
+        if (removeImageBtn) {
+            removeImageBtn.style.display = 'flex';
+        }
     } else {
         imagePreview.style.display = 'none';
         imagePlaceholder.style.display = 'flex';
         previewImg.src = '';
+        if (removeImageBtn) {
+            removeImageBtn.style.display = 'none';
+        }
     }
 
     initEditEmojiPicker();
@@ -1259,6 +1267,7 @@ function initEditImageUpload() {
     function resetEditImagePreview() {
         dishImage.value = '';
         document.getElementById('edit-dish-image-url').value = '';
+        document.getElementById('edit-remove-image-flag').value = 'true';
         if (imagePreview) {
             imagePreview.style.display = 'none';
         }
@@ -1267,6 +1276,9 @@ function initEditImageUpload() {
         }
         if (previewImg) {
             previewImg.src = '';
+        }
+        if (removeImageBtn) {
+            removeImageBtn.style.display = 'none';
         }
     }
 }
@@ -1283,6 +1295,7 @@ async function handleEditDishSubmit(e) {
     const icon = document.getElementById('edit-dish-icon').value;
     const imageFile = document.getElementById('edit-dish-image').files[0];
     const imageUrlInput = document.getElementById('edit-dish-image-url');
+    const removeImageFlag = document.getElementById('edit-remove-image-flag').value === 'true';
     
     const errorMessage = document.getElementById('edit-dish-error');
     const editDishBtn = document.getElementById('edit-dish-btn');
@@ -1325,6 +1338,10 @@ async function handleEditDishSubmit(e) {
         
         if (uploadedImageUrl) {
             requestBody.imageUrl = uploadedImageUrl;
+        }
+        
+        if (removeImageFlag && !uploadedImageUrl) {
+            requestBody.removeImage = true;
         }
         
         const response = await apiRequest(`/dishes/${id}`, {

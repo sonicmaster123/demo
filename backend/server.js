@@ -342,7 +342,7 @@ app.post('/api/dishes', authenticateToken, requireAdmin, (req, res) => {
 
 app.put('/api/dishes/:id', authenticateToken, requireAdmin, (req, res) => {
     const { id } = req.params;
-    const { name, price, calories, category, mealType, icon, imageUrl } = req.body;
+    const { name, price, calories, category, mealType, icon, imageUrl, removeImage } = req.body;
 
     if (!name || !price || !calories || !category || !mealType || !icon) {
         return res.status(400).json({ error: '所有字段都是必填的' });
@@ -364,23 +364,55 @@ app.put('/api/dishes/:id', authenticateToken, requireAdmin, (req, res) => {
             return res.status(404).json({ error: '菜品不存在' });
         }
 
-        const updateSql = `
+        const oldImageUrl = results[0].image_url;
+        let newImageUrl = oldImageUrl;
+        let shouldUpdateImage = false;
+        let shouldDeleteOldImage = false;
+
+        if (imageUrl) {
+            newImageUrl = imageUrl;
+            shouldUpdateImage = true;
+            if (oldImageUrl) {
+                shouldDeleteOldImage = true;
+            }
+        } else if (removeImage) {
+            newImageUrl = null;
+            shouldUpdateImage = true;
+            if (oldImageUrl) {
+                shouldDeleteOldImage = true;
+            }
+        }
+
+        let updateSql = `
             UPDATE dishes 
             SET name = ?, price = ?, calories = ?, category = ?, meal_type = ?, icon = ?
-            ${imageUrl ? ', image_url = ?' : ''}
-            WHERE id = ?
         `;
 
         const params = [name, price, calories, category, mealType, icon];
-        if (imageUrl) {
-            params.push(imageUrl);
+
+        if (shouldUpdateImage) {
+            updateSql += ', image_url = ?';
+            params.push(newImageUrl);
         }
+
+        updateSql += ' WHERE id = ?';
         params.push(id);
 
         db.query(updateSql, params, (err, result) => {
             if (err) {
                 console.error('更新菜品失败:', err);
                 return res.status(500).json({ error: '服务器错误' });
+            }
+
+            if (shouldDeleteOldImage && oldImageUrl) {
+                const oldImagePath = path.join(__dirname, oldImageUrl);
+                fs.unlink(oldImagePath, (unlinkErr) => {
+                    if (unlinkErr) {
+                        console.error('删除旧图片失败:', unlinkErr);
+                    } else {
+                        console.log('旧图片已删除:', oldImagePath);
+                    }
+                });
             }
 
             res.json({
@@ -393,7 +425,7 @@ app.put('/api/dishes/:id', authenticateToken, requireAdmin, (req, res) => {
                     category,
                     meal_type: mealType,
                     icon,
-                    image_url: imageUrl || results[0].image_url
+                    image_url: newImageUrl
                 }
             });
         });
