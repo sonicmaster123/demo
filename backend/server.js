@@ -55,6 +55,7 @@ const upload = multer({
 
 const db = mysql.createConnection({
     host: process.env.DB_HOST || 'localhost',
+    port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 3306,
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || 'zhangxiang123',
     database: process.env.DB_NAME || 'meal_planner'
@@ -335,6 +336,98 @@ app.post('/api/dishes', authenticateToken, requireAdmin, (req, res) => {
                 icon,
                 image_url: imageUrl || null
             }
+        });
+    });
+});
+
+app.put('/api/dishes/:id', authenticateToken, requireAdmin, (req, res) => {
+    const { id } = req.params;
+    const { name, price, calories, category, mealType, icon, imageUrl, removeImage } = req.body;
+
+    if (!name || !price || !calories || !category || !mealType || !icon) {
+        return res.status(400).json({ error: '所有字段都是必填的' });
+    }
+
+    const validMealTypes = ['breakfast', 'lunch', 'dinner'];
+    if (!validMealTypes.includes(mealType)) {
+        return res.status(400).json({ error: '无效的餐食类型' });
+    }
+
+    const checkSql = 'SELECT * FROM dishes WHERE id = ?';
+    db.query(checkSql, [id], (err, results) => {
+        if (err) {
+            console.error('查询菜品失败:', err);
+            return res.status(500).json({ error: '服务器错误' });
+        }
+
+        if (results.length === 0) {
+            return res.status(404).json({ error: '菜品不存在' });
+        }
+
+        const oldImageUrl = results[0].image_url;
+        let newImageUrl = oldImageUrl;
+        let shouldUpdateImage = false;
+        let shouldDeleteOldImage = false;
+
+        if (imageUrl) {
+            newImageUrl = imageUrl;
+            shouldUpdateImage = true;
+            if (oldImageUrl) {
+                shouldDeleteOldImage = true;
+            }
+        } else if (removeImage) {
+            newImageUrl = null;
+            shouldUpdateImage = true;
+            if (oldImageUrl) {
+                shouldDeleteOldImage = true;
+            }
+        }
+
+        let updateSql = `
+            UPDATE dishes 
+            SET name = ?, price = ?, calories = ?, category = ?, meal_type = ?, icon = ?
+        `;
+
+        const params = [name, price, calories, category, mealType, icon];
+
+        if (shouldUpdateImage) {
+            updateSql += ', image_url = ?';
+            params.push(newImageUrl);
+        }
+
+        updateSql += ' WHERE id = ?';
+        params.push(id);
+
+        db.query(updateSql, params, (err, result) => {
+            if (err) {
+                console.error('更新菜品失败:', err);
+                return res.status(500).json({ error: '服务器错误' });
+            }
+
+            if (shouldDeleteOldImage && oldImageUrl) {
+                const oldImagePath = path.join(__dirname, oldImageUrl);
+                fs.unlink(oldImagePath, (unlinkErr) => {
+                    if (unlinkErr) {
+                        console.error('删除旧图片失败:', unlinkErr);
+                    } else {
+                        console.log('旧图片已删除:', oldImagePath);
+                    }
+                });
+            }
+
+            res.json({
+                message: '菜品更新成功',
+                dish: {
+                    id: parseInt(id),
+                    name,
+                    price,
+                    calories,
+                    category,
+                    meal_type: mealType,
+                    icon,
+                    image_url: newImageUrl
+                }
+            });
         });
     });
 });

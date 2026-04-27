@@ -243,6 +243,91 @@
         </div>
     </div>
 
+    <!-- 编辑菜品模态框 -->
+    <div id="edit-dish-modal" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-title">编辑菜品</h2>
+            <button id="close-edit-dish-btn" class="close-modal-btn">&times;</button>
+            <form id="edit-dish-form">
+                <input type="hidden" id="edit-dish-id" name="edit-dish-id" value="">
+                <div class="dish-form-grid">
+                    <div class="form-group full-width">
+                        <label for="edit-dish-name">菜品名称</label>
+                        <input type="text" id="edit-dish-name" name="edit-dish-name" required placeholder="请输入菜品名称">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-dish-price">价格</label>
+                        <input type="number" id="edit-dish-price" name="edit-dish-price" required placeholder="请输入价格" min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-dish-calories">热量</label>
+                        <input type="number" id="edit-dish-calories" name="edit-dish-calories" required placeholder="请输入热量（kcal）" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-dish-category">分类</label>
+                        <input type="text" id="edit-dish-category" name="edit-dish-category" required placeholder="请输入分类">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-dish-meal-type">餐食类型</label>
+                        <select id="edit-dish-meal-type" name="edit-dish-meal-type" required>
+                            <option value="breakfast">早餐</option>
+                            <option value="lunch">午餐</option>
+                            <option value="dinner">晚餐</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>图标（Emoji）</label>
+                        <div class="emoji-picker" id="edit-emoji-picker">
+                            <span class="emoji-option" data-emoji="🍗">🍗</span>
+                            <span class="emoji-option" data-emoji="🍖">🍖</span>
+                            <span class="emoji-option" data-emoji="🥬">🥬</span>
+                            <span class="emoji-option" data-emoji="🍳">🍳</span>
+                            <span class="emoji-option" data-emoji="🌶️">🌶️</span>
+                            <span class="emoji-option" data-emoji="🍯">🍯</span>
+                            <span class="emoji-option" data-emoji="🐟">🐟</span>
+                            <span class="emoji-option" data-emoji="🥦">🥦</span>
+                            <span class="emoji-option" data-emoji="🍚">🍚</span>
+                            <span class="emoji-option" data-emoji="🍄">🍄</span>
+                            <span class="emoji-option" data-emoji="🥒">🥒</span>
+                            <span class="emoji-option" data-emoji="🥣">🥣</span>
+                            <span class="emoji-option" data-emoji="🥟">🥟</span>
+                            <span class="emoji-option" data-emoji="🥞">🥞</span>
+                            <span class="emoji-option" data-emoji="🥛">🥛</span>
+                            <span class="emoji-option" data-emoji="🥪">🥪</span>
+                            <span class="emoji-option" data-emoji="🍔">🍔</span>
+                            <span class="emoji-option" data-emoji="🍕">🍕</span>
+                            <span class="emoji-option" data-emoji="🍜">🍜</span>
+                            <span class="emoji-option" data-emoji="🍲">🍲</span>
+                            <span class="emoji-option" data-emoji="🍱">🍱</span>
+                            <span class="emoji-option" data-emoji="🍣">🍣</span>
+                            <span class="emoji-option" data-emoji="🥗">🥗</span>
+                            <span class="emoji-option" data-emoji="🍝">🍝</span>
+                        </div>
+                        <input type="hidden" id="edit-dish-icon" name="edit-dish-icon" value="🍗">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="edit-dish-image">菜品图片（可选，JPG/PNG，≤2MB）</label>
+                        <div class="image-upload-area" id="edit-image-upload-area">
+                            <div class="image-preview" id="edit-image-preview" style="display: none;">
+                                <img id="edit-preview-img" src="" alt="预览">
+                                <button type="button" id="edit-remove-image-btn" class="remove-image-btn">×</button>
+                            </div>
+                            <div class="image-placeholder" id="edit-image-placeholder">
+                                <span class="upload-icon">🖼️</span>
+                                <span class="upload-text">点击或拖拽上传图片</span>
+                            </div>
+                            <input type="file" id="edit-dish-image" name="edit-dish-image" accept=".jpg,.jpeg,.png" style="display: none;">
+                        </div>
+                        <input type="hidden" id="edit-dish-image-url" name="edit-dish-image-url" value="">
+                        <input type="hidden" id="edit-remove-image-flag" name="edit-remove-image-flag" value="false">
+                    </div>
+                </div>
+                <div id="edit-dish-error" class="error-message"></div>
+                <button type="submit" id="edit-dish-btn" class="auth-btn">保存修改</button>
+            </form>
+        </div>
+    </div>
+
     <!-- 成功提示 -->
     <div id="success-toast" class="toast success-toast">
         <span class="toast-icon">✓</span>
