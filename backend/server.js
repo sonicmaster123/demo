@@ -4,6 +4,9 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
 
 dotenv.config();
 
@@ -12,6 +15,43 @@ const port = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
+
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+app.use('/uploads', express.static(uploadsDir));
+
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, uploadsDir);
+    },
+    filename: (req, file, cb) => {
+        const timestamp = Date.now();
+        const originalName = path.basename(file.originalname, path.extname(file.originalname));
+        const ext = path.extname(file.originalname);
+        const safeOriginalName = originalName.replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]/g, '_');
+        cb(null, `${timestamp}_${safeOriginalName}${ext}`);
+    }
+});
+
+const fileFilter = (req, file, cb) => {
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+    if (allowedTypes.includes(file.mimetype)) {
+        cb(null, true);
+    } else {
+        cb(new Error('只支持 JPG/PNG 格式的图片'), false);
+    }
+};
+
+const upload = multer({
+    storage: storage,
+    fileFilter: fileFilter,
+    limits: {
+        fileSize: 2 * 1024 * 1024
+    }
+});
 
 const db = mysql.createConnection({
     host: process.env.DB_HOST || 'localhost',
@@ -222,6 +262,32 @@ app.post('/api/refresh-token', (req, res) => {
     });
 });
 
+app.post('/api/upload', authenticateToken, requireAdmin, (req, res) => {
+    const uploadSingle = upload.single('image');
+    
+    uploadSingle(req, res, (err) => {
+        if (err instanceof multer.MulterError) {
+            if (err.code === 'LIMIT_FILE_SIZE') {
+                return res.status(400).json({ error: '图片大小不能超过 2MB' });
+            }
+            return res.status(400).json({ error: '文件上传失败: ' + err.message });
+        } else if (err) {
+            return res.status(400).json({ error: err.message });
+        }
+
+        if (!req.file) {
+            return res.status(400).json({ error: '请选择要上传的图片' });
+        }
+
+        const imageUrl = `uploads/${req.file.filename}`;
+        res.json({
+            message: '图片上传成功',
+            imageUrl: imageUrl,
+            filename: req.file.filename
+        });
+    });
+});
+
 app.get('/api/dishes', authenticateToken, (req, res) => {
     const sql = 'SELECT * FROM dishes';
     db.query(sql, (err, results) => {
@@ -235,7 +301,7 @@ app.get('/api/dishes', authenticateToken, (req, res) => {
 });
 
 app.post('/api/dishes', authenticateToken, requireAdmin, (req, res) => {
-    const { name, price, calories, category, mealType, icon } = req.body;
+    const { name, price, calories, category, mealType, icon, imageUrl } = req.body;
 
     if (!name || !price || !calories || !category || !mealType || !icon) {
         return res.status(400).json({ error: '所有字段都是必填的' });
@@ -247,11 +313,11 @@ app.post('/api/dishes', authenticateToken, requireAdmin, (req, res) => {
     }
 
     const sql = `
-        INSERT INTO dishes (name, price, calories, category, meal_type, icon)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO dishes (name, price, calories, category, meal_type, icon, image_url)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
     `;
 
-    db.query(sql, [name, price, calories, category, mealType, icon], (err, result) => {
+    db.query(sql, [name, price, calories, category, mealType, icon, imageUrl || null], (err, result) => {
         if (err) {
             console.error('添加菜品失败:', err);
             return res.status(500).json({ error: '服务器错误' });
@@ -266,7 +332,8 @@ app.post('/api/dishes', authenticateToken, requireAdmin, (req, res) => {
                 calories,
                 category,
                 meal_type: mealType,
-                icon
+                icon,
+                image_url: imageUrl || null
             }
         });
     });

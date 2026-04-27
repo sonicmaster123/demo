@@ -220,6 +220,21 @@
                     </div>
                     <input type="hidden" id="dish-icon" name="dish-icon" value="🍗">
                 </div>
+                <div class="form-group">
+                    <label for="dish-image">菜品图片（可选，JPG/PNG，不超过2MB）</label>
+                    <div class="image-upload-area" id="image-upload-area">
+                        <div class="image-preview" id="image-preview" style="display: none;">
+                            <img id="preview-img" src="" alt="预览">
+                            <button type="button" id="remove-image-btn" class="remove-image-btn">×</button>
+                        </div>
+                        <div class="image-placeholder" id="image-placeholder">
+                            <span class="upload-icon">🖼️</span>
+                            <span class="upload-text">点击或拖拽上传图片</span>
+                        </div>
+                        <input type="file" id="dish-image" name="dish-image" accept=".jpg,.jpeg,.png" style="display: none;">
+                    </div>
+                    <input type="hidden" id="dish-image-url" name="dish-image-url" value="">
+                </div>
                 <div id="add-dish-error" class="error-message"></div>
                 <button type="submit" id="add-dish-btn" class="auth-btn">添加菜品</button>
             </form>

@@ -318,6 +318,28 @@ async function initApp() {
     renderMenu();
 }
 
+async function uploadImage(file) {
+    const formData = new FormData();
+    formData.append('image', file);
+
+    await refreshTokenIfNeeded();
+
+    const response = await fetch(`${API_BASE_URL}/upload`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${accessToken}`
+        },
+        body: formData
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || '图片上传失败');
+    }
+
+    return response.json();
+}
+
 async function loadDishes() {
     try {
         const dishes = await apiRequest('/dishes', { method: 'GET' });
@@ -336,7 +358,8 @@ async function loadDishes() {
                 calories: parseInt(dish.calories),
                 category: dish.category,
                 icon: dish.icon,
-                emoji: dish.icon
+                emoji: dish.icon,
+                imageUrl: dish.image_url
             };
             
             const mealType = dish.meal_type;
@@ -584,9 +607,28 @@ function createDishCard(dish, timePeriod) {
     card.dataset.dishId = dish.id;
     card.dataset.timePeriod = timePeriod;
     
-    const emojiContainer = document.createElement('div');
-    emojiContainer.className = 'dish-emoji-container';
-    emojiContainer.textContent = dish.emoji;
+    const imageContainer = document.createElement('div');
+    imageContainer.className = 'dish-image-container';
+    
+    if (dish.imageUrl) {
+        const img = document.createElement('img');
+        img.className = 'dish-image';
+        img.src = `${API_BASE_URL.replace('/api', '')}/${dish.imageUrl}`;
+        img.alt = dish.name;
+        img.onerror = function() {
+            this.style.display = 'none';
+            const fallback = document.createElement('span');
+            fallback.className = 'dish-fallback-emoji';
+            fallback.textContent = dish.emoji;
+            imageContainer.appendChild(fallback);
+        };
+        imageContainer.appendChild(img);
+    } else {
+        const emojiSpan = document.createElement('span');
+        emojiSpan.className = 'dish-emoji';
+        emojiSpan.textContent = dish.emoji;
+        imageContainer.appendChild(emojiSpan);
+    }
     
     const infoDiv = document.createElement('div');
     infoDiv.className = 'dish-info';
@@ -598,7 +640,7 @@ function createDishCard(dish, timePeriod) {
         </div>
     `;
     
-    card.appendChild(emojiContainer);
+    card.appendChild(imageContainer);
     card.appendChild(infoDiv);
     
     card.addEventListener('click', function() {
@@ -747,6 +789,7 @@ function showToast(message) {
 function showAddDishModal() {
     document.getElementById('add-dish-modal').classList.add('active');
     initEmojiPicker();
+    initImageUpload();
 }
 
 function hideAddDishModal() {
@@ -757,6 +800,7 @@ function hideAddDishModal() {
 function resetAddDishForm() {
     document.getElementById('add-dish-form').reset();
     document.getElementById('dish-icon').value = '🍗';
+    document.getElementById('dish-image-url').value = '';
     document.getElementById('add-dish-error').textContent = '';
     
     const emojiOptions = document.querySelectorAll('.emoji-option');
@@ -766,6 +810,20 @@ function resetAddDishForm() {
             option.classList.add('selected');
         }
     });
+    
+    const imagePreview = document.getElementById('image-preview');
+    const imagePlaceholder = document.getElementById('image-placeholder');
+    const previewImg = document.getElementById('preview-img');
+    
+    if (imagePreview) {
+        imagePreview.style.display = 'none';
+    }
+    if (imagePlaceholder) {
+        imagePlaceholder.style.display = 'flex';
+    }
+    if (previewImg) {
+        previewImg.src = '';
+    }
 }
 
 function initEmojiPicker() {
@@ -781,6 +839,91 @@ function initEmojiPicker() {
     });
 }
 
+function initImageUpload() {
+    const imageUploadArea = document.getElementById('image-upload-area');
+    const dishImage = document.getElementById('dish-image');
+    const imagePreview = document.getElementById('image-preview');
+    const imagePlaceholder = document.getElementById('image-placeholder');
+    const previewImg = document.getElementById('preview-img');
+    const removeImageBtn = document.getElementById('remove-image-btn');
+    
+    if (!imageUploadArea || !dishImage) return;
+    
+    imageUploadArea.addEventListener('click', function(e) {
+        if (e.target !== removeImageBtn) {
+            dishImage.click();
+        }
+    });
+    
+    dishImage.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            handleImagePreview(file);
+        }
+    });
+    
+    imageUploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.classList.add('drag-over');
+    });
+    
+    imageUploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        this.classList.remove('drag-over');
+    });
+    
+    imageUploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.classList.remove('drag-over');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            const file = files[0];
+            if (file.type.startsWith('image/')) {
+                dishImage.files = files;
+                handleImagePreview(file);
+            }
+        }
+    });
+    
+    if (removeImageBtn) {
+        removeImageBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            resetImagePreview();
+        });
+    }
+    
+    function handleImagePreview(file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            if (previewImg) {
+                previewImg.src = e.target.result;
+            }
+            if (imagePreview) {
+                imagePreview.style.display = 'block';
+            }
+            if (imagePlaceholder) {
+                imagePlaceholder.style.display = 'none';
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+    
+    function resetImagePreview() {
+        dishImage.value = '';
+        document.getElementById('dish-image-url').value = '';
+        if (imagePreview) {
+            imagePreview.style.display = 'none';
+        }
+        if (imagePlaceholder) {
+            imagePlaceholder.style.display = 'flex';
+        }
+        if (previewImg) {
+            previewImg.src = '';
+        }
+    }
+}
+
 async function handleAddDishSubmit(e) {
     e.preventDefault();
     
@@ -790,6 +933,8 @@ async function handleAddDishSubmit(e) {
     const category = document.getElementById('dish-category').value.trim();
     const mealType = document.getElementById('dish-meal-type').value;
     const icon = document.getElementById('dish-icon').value;
+    const imageFile = document.getElementById('dish-image').files[0];
+    const imageUrlInput = document.getElementById('dish-image-url');
     
     const errorMessage = document.getElementById('add-dish-error');
     const addDishBtn = document.getElementById('add-dish-btn');
@@ -804,6 +949,23 @@ async function handleAddDishSubmit(e) {
     addDishBtn.textContent = '添加中...';
     
     try {
+        let uploadedImageUrl = imageUrlInput.value || null;
+        
+        if (imageFile) {
+            const maxSize = 2 * 1024 * 1024;
+            if (imageFile.size > maxSize) {
+                throw new Error('图片大小不能超过 2MB');
+            }
+            
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+            if (!allowedTypes.includes(imageFile.type)) {
+                throw new Error('只支持 JPG/PNG 格式的图片');
+            }
+            
+            const uploadResult = await uploadImage(imageFile);
+            uploadedImageUrl = uploadResult.imageUrl;
+        }
+        
         const response = await apiRequest('/dishes', {
             method: 'POST',
             body: JSON.stringify({
@@ -812,7 +974,8 @@ async function handleAddDishSubmit(e) {
                 calories,
                 category,
                 mealType,
-                icon
+                icon,
+                imageUrl: uploadedImageUrl
             })
         });
         
