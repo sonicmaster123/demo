@@ -90,6 +90,65 @@ body {
     border: 1px solid var(--border-color);
 }
 
+#add-dish-modal .modal-content {
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+}
+
+#add-dish-modal .modal-title {
+    margin-bottom: 16px;
+}
+
+.dish-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.dish-form-grid .form-group {
+    margin-bottom: 0;
+}
+
+.dish-form-grid .form-group.full-width {
+    grid-column: span 2;
+}
+
+#add-dish-modal .form-group label {
+    margin-bottom: 4px;
+    font-size: 0.875rem;
+}
+
+#add-dish-modal .form-group input,
+#add-dish-modal .form-group select {
+    padding: 8px 12px;
+    font-size: 0.9rem;
+}
+
+#add-dish-modal .emoji-picker {
+    padding: 8px;
+}
+
+#add-dish-modal .emoji-option {
+    font-size: 1.25rem;
+    padding: 6px;
+}
+
+#add-dish-modal .image-upload-area {
+    height: 80px;
+}
+
+#add-dish-modal .error-message {
+    margin-bottom: 12px;
+    margin-top: 8px;
+}
+
+#add-dish-modal .auth-btn {
+    padding: 10px;
+    font-size: 0.95rem;
+}
+
 .modal-content h2 {
     text-align: center;
     margin-bottom: 30px;
