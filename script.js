@@ -351,6 +351,7 @@ async function loadDishes() {
         };
 
         dishes.forEach(dish => {
+            const mealType = dish.meal_type;
             const formattedDish = {
                 id: dish.id,
                 name: dish.name,
@@ -359,10 +360,10 @@ async function loadDishes() {
                 category: dish.category,
                 icon: dish.icon,
                 emoji: dish.icon,
-                imageUrl: dish.image_url
+                imageUrl: dish.image_url,
+                mealType: mealType
             };
             
-            const mealType = dish.meal_type;
             if (menuData[mealType]) {
                 menuData[mealType].push(formattedDish);
             }
@@ -632,19 +633,39 @@ function createDishCard(dish, timePeriod) {
     
     const infoDiv = document.createElement('div');
     infoDiv.className = 'dish-info';
+    
+    const walkMinutes = Math.ceil(dish.calories / 5);
+    const runMinutes = Math.ceil(dish.calories / 10);
+    
     infoDiv.innerHTML = `
         <h3 class="dish-name">${dish.name}</h3>
         <div class="dish-details">
             <span class="dish-price">¥${dish.price.toFixed(2)}</span>
             <span class="dish-calories">${dish.calories} kcal</span>
         </div>
+        <div class="dish-exercise-info">
+            <span class="exercise-text">🔥 ${dish.calories} kcal ≈ 快走 ${walkMinutes} 分钟 / 跑步 ${runMinutes} 分钟</span>
+        </div>
     `;
     
     card.appendChild(imageContainer);
     card.appendChild(infoDiv);
     
-    card.addEventListener('click', function() {
-        addToSelected(dish, timePeriod);
+    if (currentUser && currentUser.role === 'admin') {
+        const editBtn = document.createElement('button');
+        editBtn.className = 'dish-edit-btn';
+        editBtn.textContent = '编辑';
+        editBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            showEditDishModal(dish);
+        });
+        card.appendChild(editBtn);
+    }
+    
+    card.addEventListener('click', function(e) {
+        if (!e.target.classList.contains('dish-edit-btn')) {
+            addToSelected(dish, timePeriod);
+        }
     });
     
     return card;
@@ -1061,5 +1082,267 @@ function initEventListeners() {
                 hideAddDishModal();
             }
         });
+    }
+
+    const closeEditDishBtn = document.getElementById('close-edit-dish-btn');
+    if (closeEditDishBtn) {
+        closeEditDishBtn.addEventListener('click', hideEditDishModal);
+    }
+
+    const editDishForm = document.getElementById('edit-dish-form');
+    if (editDishForm) {
+        editDishForm.addEventListener('submit', handleEditDishSubmit);
+    }
+
+    const editDishModal = document.getElementById('edit-dish-modal');
+    if (editDishModal) {
+        editDishModal.addEventListener('click', function(e) {
+            if (e.target === editDishModal) {
+                hideEditDishModal();
+            }
+        });
+    }
+}
+
+let editingDishId = null;
+
+function showEditDishModal(dish) {
+    editingDishId = dish.id;
+    document.getElementById('edit-dish-id').value = dish.id;
+    document.getElementById('edit-dish-name').value = dish.name;
+    document.getElementById('edit-dish-price').value = dish.price;
+    document.getElementById('edit-dish-calories').value = dish.calories;
+    document.getElementById('edit-dish-category').value = dish.category;
+    document.getElementById('edit-dish-meal-type').value = dish.mealType || dish.meal_type || 'breakfast';
+    document.getElementById('edit-dish-icon').value = dish.icon || '🍗';
+    document.getElementById('edit-dish-image-url').value = dish.imageUrl || '';
+
+    const emojiOptions = document.querySelectorAll('#edit-emoji-picker .emoji-option');
+    emojiOptions.forEach(option => {
+        option.classList.remove('selected');
+        if (option.dataset.emoji === (dish.icon || '🍗')) {
+            option.classList.add('selected');
+        }
+    });
+
+    const imagePreview = document.getElementById('edit-image-preview');
+    const imagePlaceholder = document.getElementById('edit-image-placeholder');
+    const previewImg = document.getElementById('edit-preview-img');
+
+    if (dish.imageUrl) {
+        previewImg.src = `${API_BASE_URL.replace('/api', '')}/${dish.imageUrl}`;
+        imagePreview.style.display = 'block';
+        imagePlaceholder.style.display = 'none';
+    } else {
+        imagePreview.style.display = 'none';
+        imagePlaceholder.style.display = 'flex';
+        previewImg.src = '';
+    }
+
+    initEditEmojiPicker();
+    initEditImageUpload();
+
+    document.getElementById('edit-dish-error').textContent = '';
+    document.getElementById('edit-dish-modal').classList.add('active');
+}
+
+function hideEditDishModal() {
+    document.getElementById('edit-dish-modal').classList.remove('active');
+    editingDishId = null;
+    document.getElementById('edit-dish-form').reset();
+}
+
+function initEditEmojiPicker() {
+    const emojiOptions = document.querySelectorAll('#edit-emoji-picker .emoji-option');
+    const dishIconInput = document.getElementById('edit-dish-icon');
+    
+    emojiOptions.forEach(option => {
+        option.removeEventListener('click', handleEditEmojiClick);
+        option.addEventListener('click', handleEditEmojiClick);
+    });
+
+    function handleEditEmojiClick() {
+        emojiOptions.forEach(opt => opt.classList.remove('selected'));
+        this.classList.add('selected');
+        dishIconInput.value = this.dataset.emoji;
+    }
+}
+
+function initEditImageUpload() {
+    const imageUploadArea = document.getElementById('edit-image-upload-area');
+    const dishImage = document.getElementById('edit-dish-image');
+    const imagePreview = document.getElementById('edit-image-preview');
+    const imagePlaceholder = document.getElementById('edit-image-placeholder');
+    const previewImg = document.getElementById('edit-preview-img');
+    const removeImageBtn = document.getElementById('edit-remove-image-btn');
+    
+    if (!imageUploadArea || !dishImage) return;
+    
+    imageUploadArea.removeEventListener('click', handleEditImageAreaClick);
+    imageUploadArea.addEventListener('click', handleEditImageAreaClick);
+    
+    dishImage.removeEventListener('change', handleEditImageChange);
+    dishImage.addEventListener('change', handleEditImageChange);
+    
+    imageUploadArea.removeEventListener('dragover', handleEditImageDragOver);
+    imageUploadArea.addEventListener('dragover', handleEditImageDragOver);
+    
+    imageUploadArea.removeEventListener('dragleave', handleEditImageDragLeave);
+    imageUploadArea.addEventListener('dragleave', handleEditImageDragLeave);
+    
+    imageUploadArea.removeEventListener('drop', handleEditImageDrop);
+    imageUploadArea.addEventListener('drop', handleEditImageDrop);
+    
+    if (removeImageBtn) {
+        removeImageBtn.removeEventListener('click', handleEditRemoveImage);
+        removeImageBtn.addEventListener('click', handleEditRemoveImage);
+    }
+    
+    function handleEditImageAreaClick(e) {
+        if (e.target !== removeImageBtn) {
+            dishImage.click();
+        }
+    }
+    
+    function handleEditImageChange(e) {
+        const file = e.target.files[0];
+        if (file) {
+            handleEditImagePreview(file);
+        }
+    }
+    
+    function handleEditImageDragOver(e) {
+        e.preventDefault();
+        this.classList.add('drag-over');
+    }
+    
+    function handleEditImageDragLeave(e) {
+        e.preventDefault();
+        this.classList.remove('drag-over');
+    }
+    
+    function handleEditImageDrop(e) {
+        e.preventDefault();
+        this.classList.remove('drag-over');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            const file = files[0];
+            if (file.type.startsWith('image/')) {
+                dishImage.files = files;
+                handleEditImagePreview(file);
+            }
+        }
+    }
+    
+    function handleEditRemoveImage(e) {
+        e.stopPropagation();
+        resetEditImagePreview();
+    }
+    
+    function handleEditImagePreview(file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            if (previewImg) {
+                previewImg.src = e.target.result;
+            }
+            if (imagePreview) {
+                imagePreview.style.display = 'block';
+            }
+            if (imagePlaceholder) {
+                imagePlaceholder.style.display = 'none';
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+    
+    function resetEditImagePreview() {
+        dishImage.value = '';
+        document.getElementById('edit-dish-image-url').value = '';
+        if (imagePreview) {
+            imagePreview.style.display = 'none';
+        }
+        if (imagePlaceholder) {
+            imagePlaceholder.style.display = 'flex';
+        }
+        if (previewImg) {
+            previewImg.src = '';
+        }
+    }
+}
+
+async function handleEditDishSubmit(e) {
+    e.preventDefault();
+    
+    const id = document.getElementById('edit-dish-id').value;
+    const name = document.getElementById('edit-dish-name').value.trim();
+    const price = parseFloat(document.getElementById('edit-dish-price').value);
+    const calories = parseInt(document.getElementById('edit-dish-calories').value);
+    const category = document.getElementById('edit-dish-category').value.trim();
+    const mealType = document.getElementById('edit-dish-meal-type').value;
+    const icon = document.getElementById('edit-dish-icon').value;
+    const imageFile = document.getElementById('edit-dish-image').files[0];
+    const imageUrlInput = document.getElementById('edit-dish-image-url');
+    
+    const errorMessage = document.getElementById('edit-dish-error');
+    const editDishBtn = document.getElementById('edit-dish-btn');
+    const originalText = editDishBtn.textContent;
+    
+    if (!name || isNaN(price) || isNaN(calories) || !category || !mealType || !icon) {
+        errorMessage.textContent = '请填写所有必填字段';
+        return;
+    }
+    
+    editDishBtn.disabled = true;
+    editDishBtn.textContent = '保存中...';
+    
+    try {
+        let uploadedImageUrl = imageUrlInput.value || null;
+        
+        if (imageFile) {
+            const maxSize = 2 * 1024 * 1024;
+            if (imageFile.size > maxSize) {
+                throw new Error('图片大小不能超过 2MB');
+            }
+            
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+            if (!allowedTypes.includes(imageFile.type)) {
+                throw new Error('只支持 JPG/PNG 格式的图片');
+            }
+            
+            const uploadResult = await uploadImage(imageFile);
+            uploadedImageUrl = uploadResult.imageUrl;
+        }
+        
+        const requestBody = {
+            name,
+            price,
+            calories,
+            category,
+            mealType,
+            icon
+        };
+        
+        if (uploadedImageUrl) {
+            requestBody.imageUrl = uploadedImageUrl;
+        }
+        
+        const response = await apiRequest(`/dishes/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(requestBody)
+        });
+        
+        showToast('菜品更新成功');
+        hideEditDishModal();
+        
+        await loadDishes();
+        renderMenu();
+        
+    } catch (error) {
+        console.error('更新菜品失败:', error);
+        errorMessage.textContent = error.message || '更新失败，请稍后重试';
+    } finally {
+        editDishBtn.disabled = false;
+        editDishBtn.textContent = originalText;
     }
 }
