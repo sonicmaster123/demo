@@ -533,6 +533,52 @@ body {
     color: var(--accent-color);
 }
 
+.calories-summary {
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 250px;
+}
+
+.calories-label {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.calories-text {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.calories-progress-bar {
+    width: 100%;
+    height: 12px;
+    background-color: var(--bg-tertiary);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+}
+
+.calories-progress {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.calories-progress.green {
+    background-color: var(--success-color);
+}
+
+.calories-progress.orange {
+    background-color: var(--warning-color);
+}
+
+.calories-progress.red {
+    background-color: var(--danger-color);
+}
+
 .summary-actions {
     display: flex;
     gap: 12px;
@@ -772,6 +818,124 @@ body {
     top: 0;
     background: var(--bg-secondary);
     z-index: 1;
+}
+
+.smart-recommend-section {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.recommend-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.current-meal-title {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    text-align: center;
+    padding: 8px;
+    background-color: var(--bg-tertiary);
+    border-radius: 8px;
+}
+
+.recommend-dishes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.recommend-dish-card {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    background-color: var(--bg-tertiary);
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    transition: all 0.2s ease;
+}
+
+.recommend-dish-card:hover {
+    border-color: var(--accent-color);
+    transform: translateY(-2px);
+}
+
+.recommend-dish-icon {
+    font-size: 2rem;
+    margin-right: 12px;
+}
+
+.recommend-dish-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.recommend-dish-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.recommend-dish-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.recommend-dish-calories {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.low-cal-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    background-color: #d1fae5;
+    color: #047857;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+.light-theme .low-cal-tag {
+    background-color: #d1fae5;
+    color: #047857;
+}
+
+.dark-theme .low-cal-tag {
+    background-color: #064e3b;
+    color: #6ee7b7;
+}
+
+.add-all-btn {
+    padding: 10px 16px;
+    background-color: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+}
+
+.add-all-btn:hover {
+    background-color: var(--accent-hover);
+    transform: translateY(-1px);
+}
+
+.add-all-btn:active {
+    transform: translateY(0);
 }
 
 .sidebar-icon {
@@ -1044,6 +1208,167 @@ body {
 .history-dish-quantity {
     color: var(--accent-color);
     font-weight: 500;
+}
+
+/* 高热量替代推荐模态框样式 */
+.high-calorie-modal {
+    max-width: 450px;
+}
+
+.high-calorie-info {
+    margin-bottom: 20px;
+    padding: 16px;
+    background-color: var(--bg-tertiary);
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+}
+
+.high-cal-dish-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.high-cal-dish-icon {
+    font-size: 2.5rem;
+}
+
+.high-cal-dish-details {
+    flex: 1;
+}
+
+.high-cal-dish-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.high-cal-dish-calories {
+    font-size: 1rem;
+    color: var(--danger-color);
+    font-weight: 600;
+}
+
+.high-cal-warning-text {
+    margin-top: 12px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.recommend-alternatives {
+    margin-bottom: 20px;
+}
+
+.alternatives-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.alternatives-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.alternative-dish-card {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    background-color: var(--bg-tertiary);
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.alternative-dish-card:hover {
+    border-color: var(--accent-color);
+    transform: translateY(-2px);
+}
+
+.alternative-dish-icon {
+    font-size: 2rem;
+    margin-right: 12px;
+}
+
+.alternative-dish-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.alternative-dish-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.alternative-dish-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.alternative-dish-calories {
+    font-size: 0.85rem;
+    color: var(--success-color);
+    font-weight: 500;
+}
+
+.calorie-diff {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.high-calorie-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.still-add-btn,
+.cancel-add-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+}
+
+.still-add-btn {
+    background-color: var(--danger-color);
+    color: white;
+}
+
+.still-add-btn:hover {
+    background-color: #dc2626;
+    transform: translateY(-1px);
+}
+
+.cancel-add-btn {
+    background-color: var(--bg-tertiary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.cancel-add-btn:hover {
+    background-color: var(--accent-color);
+    color: white;
+    border-color: var(--accent-color);
+    transform: translateY(-1px);
 }
 
 /* Toast 提示 */
