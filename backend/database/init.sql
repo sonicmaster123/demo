@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS dishes (
     category VARCHAR(50) NOT NULL,
     icon VARCHAR(10) NOT NULL,
     meal_type ENUM('breakfast', 'lunch', 'dinner') NOT NULL,
+    image_url VARCHAR(255) COMMENT '菜品图片相对路径',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );

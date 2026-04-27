@@ -176,6 +176,86 @@ body {
     background-color: var(--bg-secondary);
 }
 
+.image-upload-area {
+    position: relative;
+    width: 100%;
+    height: 120px;
+    border: 2px dashed var(--border-color);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background-color: var(--bg-tertiary);
+}
+
+.image-upload-area:hover {
+    border-color: var(--accent-color);
+    background-color: var(--bg-secondary);
+}
+
+.image-upload-area.drag-over {
+    border-color: var(--accent-color);
+    background-color: rgba(99, 102, 241, 0.1);
+}
+
+.image-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--text-muted);
+}
+
+.upload-icon {
+    font-size: 2rem;
+}
+
+.upload-text {
+    font-size: 0.875rem;
+}
+
+.image-preview {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: none;
+}
+
+.image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.remove-image-btn {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background-color: var(--danger-color);
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: all 0.2s ease;
+    z-index: 10;
+}
+
+.remove-image-btn:hover {
+    background-color: #dc2626;
+    transform: scale(1.1);
+}
+
 .error-message {
     color: var(--danger-color);
     font-size: 0.875rem;
@@ -454,16 +534,32 @@ body {
     border-color: var(--accent-color);
 }
 
-/* Emoji 容器样式 - 菜品卡片 */
-.dish-emoji-container {
+/* 图片/Emoji 容器样式 - 菜品卡片 */
+.dish-image-container {
     width: 100%;
     height: 120px;
     display: flex;
     align-items: center;
     justify-content: center;
     background: var(--bg-secondary);
-    font-size: 4rem;
     border-bottom: 1px solid var(--border-color);
+    overflow: hidden;
+    position: relative;
+}
+
+.dish-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dish-emoji {
+    font-size: 4rem;
+}
+
+.dish-fallback-emoji {
+    position: absolute;
+    font-size: 4rem;
 }
 
 .dish-info {
