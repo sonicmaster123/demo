@@ -54,9 +54,14 @@
                 <span class="summary-label">当日总价</span>
                 <span class="summary-value" id="total-price">¥0.00</span>
             </div>
-            <div class="summary-item">
-                <span class="summary-label">当日总热量</span>
-                <span class="summary-value" id="total-calories">0 kcal</span>
+            <div class="summary-item calories-summary">
+                <div class="calories-label">
+                    <span class="summary-label">热量预算</span>
+                    <span class="calories-text" id="calories-text">0 / 2000 kcal</span>
+                </div>
+                <div class="calories-progress-bar">
+                    <div class="calories-progress" id="calories-progress" style="width: 0%;"></div>
+                </div>
             </div>
             <div class="summary-actions">
                 <button id="save-plan-btn" class="save-plan-btn">保存今日计划</button>
@@ -108,6 +113,21 @@
 
             <!-- 右侧已选清单区域 -->
             <aside class="selected-sidebar">
+                <!-- 智能推荐组件 -->
+                <div class="smart-recommend-section" id="smart-recommend-section">
+                    <h2 class="sidebar-title">
+                        <span class="sidebar-icon">🥗</span>
+                        减脂推荐
+                    </h2>
+                    <div class="recommend-content" id="recommend-content">
+                        <div class="current-meal-title" id="current-meal-title">当前时段：早餐</div>
+                        <div class="recommend-dishes" id="recommend-dishes">
+                            <!-- 推荐菜品由JS动态生成 -->
+                        </div>
+                        <button class="add-all-btn" id="add-all-btn">一键添加全部</button>
+                    </div>
+                </div>
+
                 <h2 class="sidebar-title">
                     <span class="sidebar-icon">🛒</span>
                     已选清单
@@ -332,6 +352,24 @@
     <div id="success-toast" class="toast success-toast">
         <span class="toast-icon">✓</span>
         <span id="toast-message">操作成功</span>
+    </div>
+
+    <!-- 高热量替代推荐模态框 -->
+    <div id="high-calorie-modal" class="modal">
+        <div class="modal-content high-calorie-modal">
+            <h2 class="modal-title">⚠️ 高热量警告</h2>
+            <button id="close-high-calorie-btn" class="close-modal-btn">&times;</button>
+            <div class="high-calorie-info" id="high-calorie-info">
+                <!-- 高热量菜品信息由JS动态生成 -->
+            </div>
+            <div class="recommend-alternatives" id="recommend-alternatives">
+                <!-- 替代推荐由JS动态生成 -->
+            </div>
+            <div class="high-calorie-actions">
+                <button id="still-add-btn" class="still-add-btn">仍然添加</button>
+                <button id="cancel-add-btn" class="cancel-add-btn">取消</button>
+            </div>
+        </div>
     </div>
 
     <script src="script.js"></script>
