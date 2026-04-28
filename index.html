@@ -32,6 +32,18 @@
 
     <!-- 主应用内容 -->
     <div id="app-container" class="container" style="display: none;">
+        <!-- 动态标语区域 -->
+        <div class="banner-section">
+            <div class="brand-banner">
+                <span class="brand-icon">🍽️</span>
+                <span class="brand-text">智能搭配 · 健康每一餐</span>
+            </div>
+            <div class="greeting-banner" id="greeting-banner">
+                <span class="greeting-icon">🌅</span>
+                <span class="greeting-text">早安！用一顿营养早餐开启活力一天</span>
+            </div>
+        </div>
+
         <header class="header">
             <div class="date-display">
                 <h1 id="current-date">2026年4月26日 星期日</h1>
@@ -54,9 +66,14 @@
                 <span class="summary-label">当日总价</span>
                 <span class="summary-value" id="total-price">¥0.00</span>
             </div>
-            <div class="summary-item">
+            <div class="summary-item calories-item">
                 <span class="summary-label">当日总热量</span>
                 <span class="summary-value" id="total-calories">0 kcal</span>
+                <span class="calories-limit">/ 2000 kcal</span>
+            </div>
+            <div class="calories-reminder" id="calories-reminder">
+                <span class="reminder-icon">🟢</span>
+                <span class="reminder-text">今天才刚开始，放心享用美食吧</span>
             </div>
             <div class="summary-actions">
                 <button id="save-plan-btn" class="save-plan-btn">保存今日计划</button>

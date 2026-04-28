@@ -1,4 +1,19 @@
 const API_BASE_URL = 'http://localhost:3000/api';
+const DAILY_CALORIES_LIMIT = 2000;
+
+const GREETING_MESSAGES = {
+    breakfast: { icon: '🌅', text: '早安！用一顿营养早餐开启活力一天' },
+    lunch: { icon: '☀️', text: '午安！均衡搭配，下午能量满格' },
+    dinner: { icon: '🌙', text: '晚安！轻食晚餐，助你好眠' },
+    other: { icon: '🍽️', text: '随时准备，为你定制健康餐' }
+};
+
+const CALORIES_REMINDERS = [
+    { threshold: 0.3, icon: '🟢', text: '今天才刚开始，放心享用美食吧' },
+    { threshold: 0.6, icon: '🟡', text: '进度过半，下一餐选点清淡的？' },
+    { threshold: 0.9, icon: '🟠', text: '晚餐建议控制在300kcal以内哦' },
+    { threshold: 1.0, icon: '🔴', text: '今日热量即将超标，推荐轻食替代' }
+];
 
 let currentUser = null;
 let accessToken = null;
@@ -38,6 +53,54 @@ function initDate() {
     const weekDay = weekDays[now.getDay()];
     
     dateElement.textContent = `${year}年${month}月${day}日 ${weekDay}`;
+}
+
+function getTimePeriod() {
+    const hour = new Date().getHours();
+    if (hour >= 6 && hour < 10) {
+        return 'breakfast';
+    } else if (hour >= 10 && hour < 14) {
+        return 'lunch';
+    } else if (hour >= 17 && hour < 20) {
+        return 'dinner';
+    }
+    return 'other';
+}
+
+function updateGreetingBanner() {
+    const period = getTimePeriod();
+    const greeting = GREETING_MESSAGES[period] || GREETING_MESSAGES.other;
+    
+    const banner = document.getElementById('greeting-banner');
+    if (banner) {
+        const iconSpan = banner.querySelector('.greeting-icon');
+        const textSpan = banner.querySelector('.greeting-text');
+        
+        if (iconSpan) iconSpan.textContent = greeting.icon;
+        if (textSpan) textSpan.textContent = greeting.text;
+    }
+}
+
+function updateCaloriesReminder(totalCalories) {
+    const percentage = totalCalories / DAILY_CALORIES_LIMIT;
+    let reminder = CALORIES_REMINDERS[0];
+    
+    for (let i = 0; i < CALORIES_REMINDERS.length; i++) {
+        if (percentage >= CALORIES_REMINDERS[i].threshold) {
+            reminder = CALORIES_REMINDERS[i];
+        }
+    }
+    
+    const reminderElement = document.getElementById('calories-reminder');
+    if (reminderElement) {
+        const iconSpan = reminderElement.querySelector('.reminder-icon');
+        const textSpan = reminderElement.querySelector('.reminder-text');
+        
+        if (iconSpan) iconSpan.textContent = reminder.icon;
+        if (textSpan) textSpan.textContent = reminder.text;
+        
+        reminderElement.className = `calories-reminder reminder-${reminder.icon.charAt(0)}`;
+    }
 }
 
 function checkAuth() {
@@ -313,9 +376,12 @@ function handleLogout() {
 
 async function initApp() {
     initTheme();
+    updateGreetingBanner();
+    setInterval(updateGreetingBanner, 60000);
     await loadDishes();
     await loadTodayPlans();
     renderMenu();
+    updateSummary();
 }
 
 async function uploadImage(file) {
@@ -787,6 +853,8 @@ function updateSummary() {
     
     document.getElementById('total-price').textContent = `¥${totalPrice.toFixed(2)}`;
     document.getElementById('total-calories').textContent = `${totalCalories} kcal`;
+    
+    updateCaloriesReminder(totalCalories);
 }
 
 let toastTimeout = null;
